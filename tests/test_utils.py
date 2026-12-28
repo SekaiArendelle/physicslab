@@ -1,4 +1,6 @@
+import io
 import json
+import os
 import pathlib
 import tempfile
 import threading
@@ -11,6 +13,26 @@ from physicslab.web._threadpool import CanceledError, ThreadPool
 
 
 class TestUtils(unittest.TestCase):
+    def test_no_color(self):
+        from physicslab._color_print import Red, cprint
+
+        for value in ("1", "0", "true"):
+            with (
+                self.subTest(value=value),
+                patch.dict(os.environ, {"NO_COLOR": value}),
+                patch("sys.stdout", new_callable=io.StringIO) as output,
+            ):
+                cprint(Red("warn"), "!", end=".", file=output)
+                self.assertEqual(output.getvalue(), "warn!.")
+
+        with (
+            patch.dict(os.environ, {"NO_COLOR": ""}),
+            patch("physicslab._color_print._USE_WIN32_COLOR_API", False),
+        ):
+            stream = io.StringIO()
+            Red("warn").cprint(stream)
+            self.assertIn("\033[", stream.getvalue())
+
     def test_threadpool_cancel_pending_tasks_marks_task_as_cancelled(self):
         gate = threading.Event()
 
