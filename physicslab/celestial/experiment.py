@@ -12,6 +12,7 @@ from physicslab.web import User, anonymous_login
 from physicslab._summary import Summary, construct_summary_from_plsav_dict
 from physicslab._experiment import (
     TYPE_TAG_CELESTIAL,
+    _load_sav,
 )
 from . import planets
 from ._status_save import CelestialStatusSave
@@ -342,7 +343,7 @@ def _dict_to_element(element_dict: dict) -> CelestialBase:
     elif model_id == "Ocean":
         return planets.Ocean(position, velocity, acceleration, identifier)
     else:
-        errors.unreachable()
+        raise ValueError(f"Unknown element model: {model_id!r}")
 
 
 def crt_celestial_experiment(name: Optional[str]) -> CelestialExperiment:
@@ -372,18 +373,16 @@ def load_celestial_experiment_by_file_path(
     Raises:
         TypeError: If path is not a pathlib.Path instance.
         ExperimentNotExistError: If the file does not exist.
+        InvalidSavError: If the file is not a valid experiment save.
         ExperimentTypeError: If the file does not contain a celestial experiment.
 
     """
-    if not isinstance(path, pathlib.Path):
-        raise TypeError(
-            f"path must be of type `Path`, but got value {path} of type {type(path).__name__}"
-        )
-    if not path.exists() or not path.is_file():
-        raise errors.ExperimentNotExistError(f'File "{path}" does not exist')
+    return _load_sav(path, _parse_celestial_experiment)
 
-    with open(path, "r", encoding="utf-8") as f:
-        plasv_dict = json.load(f)
+
+def _parse_celestial_experiment(
+    path: pathlib.Path, plasv_dict: dict
+) -> CelestialExperiment:
     if plasv_dict["Type"] != 3:
         raise errors.ExperimentTypeError(
             f'"{path}" does not contain a celestial experiment'
@@ -396,20 +395,14 @@ def load_celestial_experiment_by_file_path(
         summary.subject, introduction=summary.description, tags=summary.tags
     )
 
-    if "Experiment" in plasv_dict.keys():
-        status_save_list = json.loads(plasv_dict["Experiment"]["StatusSave"])[
-            "Elements"
-        ]
-        for element_dict in status_save_list.values():
-            result.crt_a_element(_dict_to_element(element_dict))
+    experiment = plasv_dict.get("Experiment", plasv_dict)
+    elements = json.loads(experiment["StatusSave"])["Elements"]
+    if not isinstance(elements, dict):
+        raise errors.InvalidSavError
+    for element_dict in elements.values():
+        result.crt_a_element(_dict_to_element(element_dict))
 
-        return result
-    else:
-        status_save_list = json.loads(plasv_dict["StatusSave"])["Elements"]
-        for element_dict in status_save_list.values():
-            result.crt_a_element(_dict_to_element(element_dict))
-
-        return result
+    return result
 
 
 def load_celestial_experiment_by_sav_name(
@@ -425,6 +418,7 @@ def load_celestial_experiment_by_sav_name(
 
     Raises:
         ExperimentNotExistError: If no experiment with that name is found.
+        InvalidSavError: If the matching file is not a valid experiment save.
 
     """
     file = find_path_of_sav_name(sav_name)

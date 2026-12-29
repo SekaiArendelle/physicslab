@@ -1,5 +1,8 @@
-from physicslab import enums
-from physicslab._typing import Set, List, Optional, Union
+import json
+import pathlib
+
+from physicslab import enums, errors
+from physicslab._typing import Callable, Set, List, Optional, Union
 
 # NOTE: The .sav format stores a "Type-N" string redundantly inside the Tags
 # list, even though the experiment type is already recorded in Summary.Type.
@@ -9,6 +12,33 @@ from physicslab._typing import Set, List, Optional, Union
 TYPE_TAG_CIRCUIT = "Type-0"
 TYPE_TAG_CELESTIAL = "Type-3"
 TYPE_TAG_ELECTROMAGNETISM = "Type-4"
+
+
+def _load_sav[T](path: pathlib.Path, parse: Callable[[pathlib.Path, dict], T]) -> T:
+    """Read a save and translate malformed file data into InvalidSavError."""
+    if not isinstance(path, pathlib.Path):
+        raise TypeError(
+            f"path must be of type `Path`, but got value {path} of type {type(path).__name__}"
+        )
+    if not path.is_file():
+        raise errors.ExperimentNotExistError(f'File "{path}" does not exist')
+
+    try:
+        with path.open(encoding="utf-8") as f:
+            sav = json.load(f)
+        if not isinstance(sav, dict) or type(sav.get("Type")) is not int:
+            raise errors.InvalidSavError
+        if sav["Summary"] is not None and not isinstance(sav["Summary"], dict):
+            raise errors.InvalidSavError
+        return parse(path, sav)
+    except (
+        KeyError,
+        TypeError,
+        ValueError,
+        errors.ElementExistError,
+        errors.ElementNotExistError,
+    ) as exc:
+        raise errors.InvalidSavError from exc
 
 
 def serialize_introduction(introduction: Optional[str]) -> Optional[List[str]]:

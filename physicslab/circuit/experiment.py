@@ -16,6 +16,7 @@ from physicslab._typing import Optional, Self, Tuple, Set
 from physicslab._summary import Summary, construct_summary_from_plsav_dict
 from physicslab._experiment import (
     TYPE_TAG_CIRCUIT,
+    _load_sav,
 )
 from . import elements
 from .base import CircuitBase, Pin
@@ -1072,7 +1073,7 @@ def _dict_to_element(element_dict: dict) -> CircuitBase:
             lock_status=lock_status,
         )
     else:
-        errors.unreachable()
+        raise ValueError(f"Unknown element model: {model_id!r}")
 
 
 def crt_circuit_experiment(name: Optional[str]) -> CircuitExperiment:
@@ -1092,18 +1093,16 @@ def load_circuit_experiment_by_file_path(path: pathlib.Path) -> CircuitExperimen
     Raises:
         TypeError: If *path* is not a ``pathlib.Path``.
         ExperimentNotExistError: If the file does not exist.
+        InvalidSavError: If the file is not a valid experiment save.
         ExperimentTypeError: If the file does not contain a circuit experiment.
 
     """
-    if not isinstance(path, pathlib.Path):
-        raise TypeError(
-            f"path must be of type `Path`, but got value {path} of type {type(path).__name__}"
-        )
-    if not path.exists() or not path.is_file():
-        raise errors.ExperimentNotExistError(f'File "{path}" does not exist')
+    return _load_sav(path, _parse_circuit_experiment)
 
-    with open(path, "r", encoding="utf-8") as f:
-        plasv_dict = json.load(f)
+
+def _parse_circuit_experiment(
+    path: pathlib.Path, plasv_dict: dict
+) -> CircuitExperiment:
     if plasv_dict["Type"] != 0:
         raise errors.ExperimentTypeError(
             f'"{path}" does not contain a circuit experiment'
@@ -1208,12 +1207,13 @@ def load_circuit_experiment_by_file_path(path: pathlib.Path) -> CircuitExperimen
             multilingual=False,
         )
 
-    if "Experiment" in plasv_dict.keys():
-        status_save_dict = json.loads(plasv_dict["Experiment"]["StatusSave"])
-        camera_save = _construct_camera_save(plasv_dict["Experiment"]["CameraSave"])
-    else:
-        status_save_dict = json.loads(plasv_dict["StatusSave"])
-        camera_save = _construct_camera_save(plasv_dict["CameraSave"])
+    experiment = plasv_dict.get("Experiment", plasv_dict)
+    status_save_dict = json.loads(experiment["StatusSave"])
+    if not isinstance(status_save_dict["Elements"], list) or not isinstance(
+        status_save_dict["Wires"], list
+    ):
+        raise errors.InvalidSavError
+    camera_save = _construct_camera_save(experiment["CameraSave"])
 
     result = CircuitExperiment(
         summary.subject,
@@ -1252,6 +1252,7 @@ def load_circuit_experiment_by_sav_name(
 
     Raises:
         ExperimentNotExistError: If no matching save file is found.
+        InvalidSavError: If the matching file is not a valid experiment save.
 
     """
     file = find_path_of_sav_name(sav_name)
