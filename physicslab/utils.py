@@ -48,10 +48,10 @@ def find_path_of_sav_name(sav_name: str) -> Optional[pathlib.Path]:
                 plsav_dict: dict = json.load(f)
             except json.decoder.JSONDecodeError, UnicodeDecodeError, OSError:
                 continue
-        if "Summary" not in plsav_dict.keys():
+        if not isinstance(plsav_dict, dict):
             continue
-        summary_dict: Optional[dict] = plsav_dict["Summary"]
-        if summary_dict is None:
+        summary_dict = plsav_dict.get("Summary")
+        if not isinstance(summary_dict, dict):
             continue
         if "Subject" in summary_dict.keys():
             if summary_dict["Subject"] == sav_name:

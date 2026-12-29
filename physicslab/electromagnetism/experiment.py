@@ -12,6 +12,7 @@ from physicslab.web import User, anonymous_login
 from physicslab._summary import Summary, construct_summary_from_plsav_dict
 from physicslab._experiment import (
     TYPE_TAG_ELECTROMAGNETISM,
+    _load_sav,
 )
 from . import elements
 from physicslab._camera_save import CameraMode, CameraSave
@@ -332,7 +333,7 @@ def _dict_to_element(element_dict: dict) -> ElectromagnetismBase:
             identifier=element_dict["Identifier"],
         )
     else:
-        errors.unreachable()
+        raise ValueError(f"Unknown element model: {model_id!r}")
 
 
 def crt_electromagnetism_experiment(name: Optional[str]) -> ElectromagnetismExperiment:
@@ -354,18 +355,16 @@ def load_electromagnetism_experiment_by_file_path(
     Raises:
         TypeError: If *path* is not a ``pathlib.Path``.
         ExperimentNotExistError: If the file does not exist.
+        InvalidSavError: If the file is not a valid experiment save.
         ExperimentTypeError: If the file does not contain an electromagnetism experiment.
 
     """
-    if not isinstance(path, pathlib.Path):
-        raise TypeError(
-            f"path must be of type `Path`, but got value {path} of type {type(path).__name__}"
-        )
-    if not path.exists() or not path.is_file():
-        raise errors.ExperimentNotExistError(f'File "{path}" does not exist')
+    return _load_sav(path, _parse_electromagnetism_experiment)
 
-    with open(path, "r", encoding="utf-8") as f:
-        plasv_dict = json.load(f)
+
+def _parse_electromagnetism_experiment(
+    path: pathlib.Path, plasv_dict: dict
+) -> ElectromagnetismExperiment:
     if plasv_dict["Type"] != 4:
         raise errors.ExperimentTypeError(
             f'"{path}" does not contain an electromagnetism experiment'
@@ -379,22 +378,14 @@ def load_electromagnetism_experiment_by_file_path(
         summary.subject, introduction=summary.description, tags=summary.tags
     )
 
-    if "Experiment" in plasv_dict.keys():
-        # tests/data/All-Electromagnetism-Elements.sav
-        status_save_list = json.loads(plasv_dict["Experiment"]["StatusSave"])[
-            "Elements"
-        ]
-        for element_dict in status_save_list:
-            result.crt_a_element(_dict_to_element(element_dict))
+    experiment = plasv_dict.get("Experiment", plasv_dict)
+    elements = json.loads(experiment["StatusSave"])["Elements"]
+    if not isinstance(elements, list):
+        raise errors.InvalidSavError
+    for element_dict in elements:
+        result.crt_a_element(_dict_to_element(element_dict))
 
-        return result
-    else:
-        # tests/data/Export-All-Electromagnetism-Elements.sav
-        status_save_list = json.loads(plasv_dict["StatusSave"])["Elements"]
-        for element_dict in status_save_list:
-            result.crt_a_element(_dict_to_element(element_dict))
-
-        return result
+    return result
 
 
 def load_electromagnetism_experiment_by_sav_name(
@@ -410,6 +401,7 @@ def load_electromagnetism_experiment_by_sav_name(
 
     Raises:
         ExperimentNotExistError: If no matching save file is found.
+        InvalidSavError: If the matching file is not a valid experiment save.
 
     """
     file = find_path_of_sav_name(sav_name)
