@@ -54,7 +54,7 @@ def _run_task(max_retry: Optional[int], func: Callable, *args, **kwargs):
 class NotificationsIter:
     """Iterate messages from the notifications page."""
 
-    TAKE_AMOUNT: int = -101
+    TAKE_AMOUNT: int = 20
 
     def __init__(
         self,
@@ -115,35 +115,35 @@ class NotificationsIter:
     def __iter__(self) -> Iterator[Dict[str, Any]]:
         tasks: List[_Task] = []
         with ThreadPool(max_workers=self.max_workers) as executor:
-            while True:
-                # Avoid too many queued tasks so shutdown can complete quickly.
-                if len(tasks) < 2500:
-                    tasks.append(
-                        executor.submit(
-                            _run_task,
-                            self.max_retry,
-                            self.user.get_messages,
-                            category_id=self.category_id,
-                            skip=self.start_skip,
-                            take=self.TAKE_AMOUNT,
-                            no_templates=True,
+            try:
+                while True:
+                    # Keep speculative pagination bounded by the worker count.
+                    while len(tasks) < self.max_workers:
+                        tasks.append(
+                            executor.submit(
+                                _run_task,
+                                self.max_retry,
+                                self.user.get_messages,
+                                category_id=self.category_id,
+                                skip=self.start_skip,
+                                take=self.TAKE_AMOUNT,
+                                no_templates=True,
+                            )
                         )
-                    )
-                    self.start_skip += abs(self.TAKE_AMOUNT)
+                        self.start_skip += self.TAKE_AMOUNT
 
-                if tasks[0].has_result():
                     msgs = tasks.pop(0).result()["Data"]["Messages"]
                     yield from msgs
-                    if len(msgs) < abs(self.TAKE_AMOUNT):
-                        executor.cancel_all_pending_tasks()
+                    if len(msgs) < self.TAKE_AMOUNT:
                         break
+            finally:
+                executor.cancel_all_pending_tasks()
 
 
 class ExperimentsIter:
     """Iterate experiments from the community feed."""
 
-    # Uses current backend behavior to request more items per page.
-    TAKE_AMOUNT: int = -101
+    TAKE_AMOUNT: int = 20
 
     def __init__(
         self,
@@ -265,7 +265,9 @@ class ExperimentsIter:
                 skip=self.start_skip,
                 from_skip=self.from_skip,
             )["Data"]["$values"]
-            self.start_skip += abs(self.TAKE_AMOUNT)
+            if not msgs:
+                break
+            self.start_skip += self.TAKE_AMOUNT
             self.from_skip = msgs[-1]["ID"]
             yield from msgs
             if len(msgs) < abs(self.TAKE_AMOUNT):
@@ -545,8 +547,7 @@ class WarnedMsgIter:
 class RelationsIter:
     """Iterate followers or followings for a user."""
 
-    # Uses current backend behavior to request more items per page.
-    TAKE_AMOUNT = -101
+    TAKE_AMOUNT = 20
 
     def __init__(
         self,
