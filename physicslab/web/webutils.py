@@ -1,54 +1,57 @@
 """Convenient iterators for traversing Physics-Lab-AR community data."""
 
 import time
-import urllib3
-import requests
 
-from .api import User, get_avatar
-from ._threadpool import ThreadPool, _Task
+import urllib3
+
 from physicslab import errors
-from physicslab.enums import Category, Tag, GetUserMode
 from physicslab._typing import Any, Callable, Dict, Iterator, List, Optional, num_type
+from physicslab.enums import Category, GetUserMode, Tag
+
+from . import _request
+from ._threadpool import ThreadPool, _Task
+from .api import User, get_avatar
 
 _DEFAULT_MAX_WORKERS: int = 4
 
 
 def _run_task(max_retry: Optional[int], func: Callable, *args, **kwargs):
-    """Run ``func`` until success or until retry policy is exhausted.
+    """Run an iterator read with bounded exponential backoff on transient failures.
 
-    Args:
-        max_retry: Maximum retry count (>= 0). ``None`` means unlimited retries.
+    ``max_retry`` counts retries after the initial call; ``None`` is unlimited.
+    Permanent HTTP errors, TLS failures, redirect-policy errors, and business
+    errors propagate immediately. Transport helpers themselves never retry.
 
     """
     assert (max_retry is None or max_retry >= 0) and callable(func)
-
-    if max_retry is None:
-        while True:
-            try:
-                return func(*args, **kwargs)
-            except (
-                TimeoutError,
-                urllib3.exceptions.NewConnectionError,
-                urllib3.exceptions.MaxRetryError,
-                urllib3.exceptions.ConnectionError,
-                requests.exceptions.HTTPError,
-            ):
-                continue
-    else:
-        if max_retry == 0:
+    retries = 0
+    while True:
+        try:
             return func(*args, **kwargs)
-        for _ in range(max_retry + 1):
-            try:
-                return func(*args, **kwargs)
-            except (
-                TimeoutError,
-                urllib3.exceptions.NewConnectionError,
-                urllib3.exceptions.MaxRetryError,
-                urllib3.exceptions.ConnectionError,
-                requests.exceptions.HTTPError,
-            ):
-                continue
-        raise errors.MaxRetryError("max retry reached")
+        except (
+            TimeoutError,
+            ConnectionError,
+            urllib3.exceptions.HTTPError,
+        ) as exc:
+            transient = isinstance(
+                exc,
+                (
+                    TimeoutError,
+                    ConnectionError,
+                    urllib3.exceptions.TimeoutError,
+                    urllib3.exceptions.ProtocolError,
+                    urllib3.exceptions.NewConnectionError,
+                    urllib3.exceptions.EmptyPoolError,
+                ),
+            )
+            if isinstance(exc, _request.HTTPStatusError):
+                transient = exc.status in (429, 500, 502, 503, 504)
+            if not transient or max_retry == 0:
+                raise
+            if max_retry is not None and retries >= max_retry:
+                raise errors.MaxRetryError("max retry reached") from exc
+            time.sleep(min(0.25 * 2 ** min(retries, 4), 4.0))
+            retries += 1
 
 
 class NotificationsIter:

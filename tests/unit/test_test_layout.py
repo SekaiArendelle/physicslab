@@ -22,7 +22,7 @@ from unittest import mock
 
 with (
     mock.patch('urllib.request.urlopen', side_effect=AssertionError('network')),
-    mock.patch('requests.api.request', side_effect=AssertionError('network')),
+    mock.patch('urllib3.PoolManager.request', side_effect=AssertionError('network')),
     mock.patch('socket.socket.connect', side_effect=AssertionError('network')),
     mock.patch('physicslab.web.anonymous_login', side_effect=AssertionError('login')),
 ):
