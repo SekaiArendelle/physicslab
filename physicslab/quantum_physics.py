@@ -10,9 +10,6 @@ import os
 import pathlib
 import platform
 
-from typing import Optional, Tuple
-
-
 _CACHE_PASSWORD_HEX = "14D9696C49D24F87"
 _BLOCK_SIZE = 16
 _PREFERENCE_FILENAME = "Preference.encyrpted"
@@ -288,7 +285,7 @@ _SBOX = (
 _INV_SBOX = bytes.maketrans(bytes(_SBOX), bytes(range(256)))
 
 
-def get_quantum_physics_version() -> Optional[Tuple[int, int, int]]:
+def get_quantum_physics_version() -> tuple[int, int, int] | None:
     """Get version of Quantum-Physics, return None if failed to get version."""
     if platform.system() != "Windows":
         return None
@@ -323,7 +320,7 @@ def get_quantum_physics_version() -> Optional[Tuple[int, int, int]]:
         return None
 
 
-def get_quantum_physics_path() -> Optional[str]:
+def get_quantum_physics_path() -> str | None:
     """Get path of Quantum-Physics."""
     if platform.system() != "Windows":
         return None
@@ -342,7 +339,7 @@ def get_quantum_physics_path() -> Optional[str]:
     return res
 
 
-def get_preference_path() -> Optional[pathlib.Path]:
+def get_preference_path() -> pathlib.Path | None:
     """Get path of Quantum-Physics's encrypted preference file.
 
     Returns:
@@ -361,7 +358,7 @@ def get_preference_path() -> Optional[pathlib.Path]:
 def get_cached_login(
     preference_path: pathlib.Path,
     region: str = "China",
-) -> Tuple[str, str]:
+) -> tuple[str, str]:
     """Get the cloud login credentials cached by Quantum-Physics.
 
     The Quantum-Physics app caches the login credentials of the CIVITAS cloud
@@ -381,11 +378,6 @@ def get_cached_login(
             bound, or the cached credentials are invalid.
 
     """
-    if not isinstance(region, str):
-        raise TypeError(
-            f"Parameter `region` must be of type `str`, but got value `{region}` of type `{type(region).__name__}`"
-        )
-
     data = json.loads(_decrypt_preference_file(preference_path))
 
     if isinstance(data, dict) and isinstance(data.get("Regions"), dict):

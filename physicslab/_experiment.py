@@ -1,5 +1,4 @@
 from physicslab import enums
-from physicslab._typing import Set, List, Optional, Union
 
 # NOTE: The .sav format stores a "Type-N" string redundantly inside the Tags
 # list, even though the experiment type is already recorded in Summary.Type.
@@ -11,14 +10,14 @@ TYPE_TAG_CELESTIAL = "Type-3"
 TYPE_TAG_ELECTROMAGNETISM = "Type-4"
 
 
-def serialize_introduction(introduction: Optional[str]) -> Optional[List[str]]:
+def serialize_introduction(introduction: str | None) -> list[str] | None:
     """Convert introduction text to the ``Summary.Description`` save format."""
     if introduction is None:
         return None
     return introduction.split("\n")
 
 
-def deserialize_introduction(description: Optional[Union[list, str]]) -> Optional[str]:
+def deserialize_introduction(description: list | str | None) -> str | None:
     """Convert ``Summary.Description`` data back to introduction text."""
     if isinstance(description, list):
         # Check type of all items in the list
@@ -36,7 +35,7 @@ def deserialize_introduction(description: Optional[Union[list, str]]) -> Optiona
     )
 
 
-def serialize_tags(tags: Set[enums.Tag], type_tag: str) -> List[str]:
+def serialize_tags(tags: set[enums.Tag], type_tag: str) -> list[str]:
     """Serialize tags to the .sav Tags format.
 
     The saved list always starts with the type tag (e.g. ``"Type-3"``),
@@ -44,15 +43,11 @@ def serialize_tags(tags: Set[enums.Tag], type_tag: str) -> List[str]:
     ``Summary.Type`` and is kept only for backward compatibility.
 
     """
-    if not isinstance(type_tag, str):
-        raise TypeError(
-            f"type_tag must be of type `str`, but got value {type_tag} of type {type(type_tag).__name__}"
-        )
     _tags = set(tags)
     return [type_tag] + sorted(tag.value for tag in _tags)
 
 
-def construct_tags(raw_tags: Optional[List[str]], type_tag: str) -> Set[enums.Tag]:
+def construct_tags(raw_tags: list[str] | None, type_tag: str) -> set[enums.Tag]:
     """Deserialize the ``Tags`` list from a .sav dict into a ``set[Tag]``.
 
     The stored list may contain ``"Type-N"`` strings that are not valid
@@ -62,10 +57,6 @@ def construct_tags(raw_tags: Optional[List[str]], type_tag: str) -> Set[enums.Ta
     dropped regardless of its value.
 
     """
-    if not isinstance(type_tag, str):
-        raise TypeError(
-            f"type_tag must be of type `str`, but got value {type_tag} of type {type(type_tag).__name__}"
-        )
     if raw_tags is None:
         return set()
     if not isinstance(raw_tags, list):
@@ -77,7 +68,7 @@ def construct_tags(raw_tags: Optional[List[str]], type_tag: str) -> Set[enums.Ta
             f"tags must be of type `list[str] | None`, but got value {raw_tags} of type {type(raw_tags).__name__}"
         )
 
-    result: Set[enums.Tag] = set()
+    result: set[enums.Tag] = set()
     for raw_tag in raw_tags:
         if raw_tag.startswith("Type-"):
             continue

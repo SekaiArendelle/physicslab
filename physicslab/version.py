@@ -1,7 +1,5 @@
 """Version information for the physicslab package."""
 
-from typing import Tuple
-
 
 class _Version:
     """Semantic version container supporting comparison operators."""
@@ -25,10 +23,6 @@ class _Version:
 
     @major.setter
     def major(self, value: int) -> None:
-        if not isinstance(value, int):
-            raise TypeError(
-                f"major version must be of type `int`, but got value {value} of type {type(value).__name__}"
-            )
         self.__major = value
 
     @property
@@ -38,10 +32,6 @@ class _Version:
 
     @minor.setter
     def minor(self, value: int) -> None:
-        if not isinstance(value, int):
-            raise TypeError(
-                f"minor version must be of type `int`, but got value {value} of type {type(value).__name__}"
-            )
         self.__minor = value
 
     @property
@@ -51,16 +41,12 @@ class _Version:
 
     @patch.setter
     def patch(self, value: int) -> None:
-        if not isinstance(value, int):
-            raise TypeError(
-                f"patch version must be of type `int`, but got value {value} of type {type(value).__name__}"
-            )
         self.__patch = value
 
     def __str__(self) -> str:
         return f"{self.major}.{self.minor}.{self.patch}"
 
-    def to_tuple(self) -> Tuple[int, int, int]:
+    def to_tuple(self) -> tuple[int, int, int]:
         """Return the version as a ``(major, minor, patch)`` tuple."""
         return self.major, self.minor, self.patch
 

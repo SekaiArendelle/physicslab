@@ -7,24 +7,30 @@ This file provides support for multi-threaded style API calls
 import asyncio
 import json
 import pathlib
+from collections.abc import Callable
+from typing import Literal
 
 from physicslab import enums, errors, quantum_physics
-from physicslab._typing import Awaitable, Callable, List, Optional
 from physicslab.enums import Category, Tag
 
 from . import _request
 
-
-def _serialize_token(token: Optional[str]) -> str:
-    if isinstance(token, str):
-        return token
-    elif token is None:
-        return "null"
-    else:
-        errors.unreachable()
+type AvatarCategory = Literal["experiments", "users"]
+type AvatarSize = Literal["small.round", "thumbnail", "full"]
+type RelationKind = Literal["Follower", "Following"]
 
 
-async def _async_wrapper(func: Callable, *args, **kwargs):
+def _serialize_token(token: str | None) -> str:
+    match token:
+        case str():
+            return token
+        case None:
+            return "null"
+
+
+async def _async_wrapper[**P, T](
+    func: Callable[P, T], *args: P.args, **kwargs: P.kwargs
+) -> T:
     return await asyncio.to_thread(func, *args, **kwargs)
 
 
@@ -53,7 +59,7 @@ def get_start_page() -> dict:
     return _check_response_json(json.loads(response.decode("utf-8")))
 
 
-async def async_get_start_page() -> Awaitable[dict]:
+async def async_get_start_page() -> dict:
     """Execute the async get start page routine."""
     return await _async_wrapper(get_start_page)
 
@@ -61,8 +67,8 @@ async def async_get_start_page() -> Awaitable[dict]:
 def get_avatar(
     target_id: str,
     index: int,
-    category: str,
-    size_category: str,
+    category: AvatarCategory,
+    size_category: AvatarSize,
     usehttps: bool = False,
 ) -> bytes:
     """Get avatar/experiment cover
@@ -78,26 +84,6 @@ def get_avatar(
         bytes: Image data
 
     """
-    if not isinstance(target_id, str):
-        raise TypeError(
-            f"Parameter `target_id` must be of type `str`, but got value `{target_id}` of type `{type(target_id).__name__}`"
-        )
-    if not isinstance(index, int):
-        raise TypeError(
-            f"Parameter `index` must be of type `int`, but got value `{index}` of type `{type(index).__name__}`"
-        )
-    if not isinstance(category, str):
-        raise TypeError(
-            f"Parameter `category` must be of type `str`, but got value `{category}` of type `{type(category).__name__}`"
-        )
-    if not isinstance(size_category, str):
-        raise TypeError(
-            f"Parameter `size_category` must be of type `str`, but got value `{size_category}` of type `{type(size_category).__name__}`"
-        )
-    if not isinstance(usehttps, bool):
-        raise TypeError(
-            f"Parameter `usehttps` must be of type `bool`, but got value `{usehttps}` of type `{type(usehttps).__name__}`"
-        )
     if category not in ("experiments", "users"):
         raise ValueError(
             f"Parameter `category` must be one of ['experiments', 'users'], but got value `{category} of type '{category}'`"
@@ -107,17 +93,16 @@ def get_avatar(
             f"Parameter `size_category` must be one of ['small.round', 'thumbnail', 'full'], but got value `{size_category} of type '{size_category}'`"
         )
 
-    if category == "users":
-        category += "/avatars"
-    elif category == "experiments":
-        category += "/images"
-    else:
-        errors.unreachable()
+    match category:
+        case "users":
+            category_path = "users/avatars"
+        case "experiments":
+            category_path = "experiments/images"
 
     port = 443 if usehttps else 80
 
     avatar_path = (
-        f"{category}"
+        f"{category_path}"
         f"/{target_id[0:4]}/{target_id[4:6]}/{target_id[6:8]}/{target_id[8:]}/{index}.jpg!{size_category}"
     )
 
@@ -144,8 +129,8 @@ def get_avatar(
 
 
 async def async_get_avatar(
-    target_id: str, index: int, category: str, size_category: str
-) -> Awaitable[dict]:
+    target_id: str, index: int, category: AvatarCategory, size_category: AvatarSize
+) -> bytes:
     """Execute the async get avatar routine."""
     return await _async_wrapper(get_avatar, target_id, index, category, size_category)
 
@@ -153,18 +138,18 @@ async def async_get_avatar(
 class User:
     """This class only provides blocking API."""
 
-    token: Optional[str]
+    token: str | None
     auth_code: str
     # True: Account bound; False: Account not bound, anonymous login
     is_binded: bool
     # Hardware fingerprint
-    device_token: Optional[str]
+    device_token: str | None
     # Account ID
     user_id: str
     # Nickname
-    nickname: Optional[str]
+    nickname: str | None
     # Signature
-    signature: Optional[str]
+    signature: str | None
     # Gold coin amount
     gold: int
     # User level
@@ -178,13 +163,13 @@ class User:
 
     def __init__(
         self,
-        token: Optional[str],
+        token: str | None,
         auth_code: str,
         is_binded: bool,
-        device_token: Optional[str],
+        device_token: str | None,
         user_id: str,
-        nickname: Optional[str],
-        signature: Optional[str],
+        nickname: str | None,
+        signature: str | None,
         gold: int,
         level: int,
         avatar: int,
@@ -195,6 +180,7 @@ class User:
         domain: str,
     ) -> None:
         """Data initialization only."""
+        # Login helpers pass remote response fields directly into this constructor.
         if not isinstance(token, (str, type(None))):
             raise TypeError(
                 f"Parameter `token` must be of type `str`, but got value `{token}` of type `{type(token).__name__}`"
@@ -247,19 +233,15 @@ class User:
             raise TypeError(
                 f"Parameter `statistic` must be of type `dict`, but got value `{statistic}` of type `{type(statistic).__name__}`"
             )
-        if not isinstance(domain, str):
-            raise TypeError(
-                f"Parameter `domain` must be of type `str`, but got value `{domain}` of type `{type(domain).__name__}`"
-            )
 
-        self.token: Optional[str] = token
+        self.token: str | None = token
         self.auth_code: str = auth_code
         # True: Account bound; False: Account not bound, anonymous login
         self.is_binded: bool = is_binded
-        self.device_token: Optional[str] = device_token
+        self.device_token: str | None = device_token
         self.user_id: str = user_id
-        self.nickname: Optional[str] = nickname
-        self.signature: Optional[str] = signature
+        self.nickname: str | None = nickname
+        self.signature: str | None = signature
         self.gold: int = gold
         self.level: int = level
         self.avatar: int = avatar
@@ -294,21 +276,21 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_get_library(self) -> Awaitable[dict]:
+    async def async_get_library(self) -> dict:
         """Execute the async get library routine."""
         return await _async_wrapper(self.get_library)
 
     def query_experiments(
         self,
         category: Category,
-        tags: Optional[List[Tag]] = None,
-        exclude_tags: Optional[List[Tag]] = None,
-        languages: Optional[List[str]] = None,
-        exclude_languages: Optional[List[str]] = None,
-        user_id: Optional[str] = None,
+        tags: list[Tag] | None = None,
+        exclude_tags: list[Tag] | None = None,
+        languages: list[str] | None = None,
+        exclude_languages: list[str] | None = None,
+        user_id: str | None = None,
         take: int = 20,
         skip: int = 0,
-        from_skip: Optional[str] = None,
+        from_skip: str | None = None,
     ) -> dict:
         """Query experiments
 
@@ -327,65 +309,6 @@ class User:
             dict: Physics-Lab-AR API response structure
 
         """
-        if not isinstance(category, Category):
-            raise TypeError(
-                f"Parameter `category` must be an instance of Category enum, but got value `{category}` of type `{type(category).__name__}`"
-            )
-        if not isinstance(tags, (list, type(None))):
-            raise TypeError(
-                f"Parameter `tags` must be of type 'list' or None, but got value `{tags}` of type `{type(tags).__name__}`"
-            )
-        if tags is not None and not all(isinstance(tag, Tag) for tag in tags):
-            raise TypeError(
-                f"Parameter `tags` must be a list of Tag enum instances, but got value `{tags} of type list containing non-Tag elements`"
-            )
-        if not isinstance(exclude_tags, (list, type(None))):
-            raise TypeError(
-                f"Parameter `exclude_tags` must be of type 'list' or None, but got value `{exclude_tags}` of type `{type(exclude_tags).__name__}`"
-            )
-        if exclude_tags is not None and not all(
-            isinstance(tag, Tag) for tag in exclude_tags
-        ):
-            raise TypeError(
-                f"Parameter `exclude_tags` must be a list of Tag enum instances, but got value `{exclude_tags} of type list containing non-Tag elements`"
-            )
-        if not isinstance(languages, (list, type(None))):
-            raise TypeError(
-                f"Parameter `languages` must be of type `Optional[list]`, but got value `{languages}` of type `{type(languages).__name__}`"
-            )
-        if languages is not None and not all(
-            isinstance(language, str) for language in languages
-        ):
-            raise TypeError(
-                f"Parameter `languages` must be type `list | str`, but got value `{languages}` of type `{type(languages).__name__}`"
-            )
-        if not isinstance(exclude_languages, (list, type(None))):
-            raise TypeError(
-                f"Parameter `exclude_languages` must be of type `Optional[list]`, but got value `{exclude_languages}` of type `{type(exclude_languages).__name__}`"
-            )
-        if exclude_languages is not None and not all(
-            isinstance(language, str) for language in exclude_languages
-        ):
-            raise TypeError(
-                f"Parameter `exclude_languages` must be a list of str, but got value `{exclude_languages} of type list containing non-str elements`"
-            )
-        if not isinstance(user_id, (str, type(None))):
-            raise TypeError(
-                f"Parameter `user_id` must be of type `str` or None, but got value `{user_id}` of type {type(user_id).__name__}`"
-            )
-        if not isinstance(take, int):
-            raise TypeError(
-                f"Parameter `take` must be of type `int`, but got value `{take}` of type `{type(take).__name__}`"
-            )
-        if not isinstance(skip, int):
-            raise TypeError(
-                f"Parameter `skip` must be of type `int`, but got value `{skip}` of type `{type(skip).__name__}`"
-            )
-        if not isinstance(from_skip, (str, type(None))):
-            raise TypeError(
-                f"Parameter `from_skip` must be of type `str` or None, but got value `{from_skip}` of type `{type(from_skip).__name__}`"
-            )
-
         if languages is None:
             languages = []
         if exclude_languages is None:
@@ -437,15 +360,15 @@ class User:
     async def async_query_experiments(
         self,
         category: enums.Category,
-        tags: Optional[List[enums.Tag]] = None,
-        exclude_tags: Optional[List[enums.Tag]] = None,
-        languages: Optional[List[str]] = None,
-        exclude_languages: Optional[List[str]] = None,
-        user_id: Optional[str] = None,
+        tags: list[enums.Tag] | None = None,
+        exclude_tags: list[enums.Tag] | None = None,
+        languages: list[str] | None = None,
+        exclude_languages: list[str] | None = None,
+        user_id: str | None = None,
         take: int = 20,
         skip: int = 0,
-        from_skip: Optional[str] = None,
-    ) -> Awaitable[dict]:
+        from_skip: str | None = None,
+    ) -> dict:
         """Execute the async query experiments routine."""
         return await _async_wrapper(
             self.query_experiments,
@@ -463,7 +386,7 @@ class User:
     def get_experiment(
         self,
         content_id: str,
-        category: Optional[Category] = None,
+        category: Category | None = None,
     ) -> dict:
         """Get experiment
 
@@ -476,18 +399,13 @@ class User:
             dict: Physics-Lab-AR API response structure
 
         """
-        if not isinstance(content_id, str):
-            raise TypeError(
-                f"Parameter `content_id` must be of type `str`, but got value `{content_id}` of type `{type(content_id).__name__}`"
-            )
-        if not isinstance(category, (Category, type(None))):
-            raise TypeError(
-                f"Parameter `category` must be an instance of Category enum or None, but got value `{category}` of type `{type(category).__name__}`"
-            )
-
         if category is not None:
             # If experiment ID is passed, first get summary to obtain ContentID
             content_id = self.get_summary(content_id, category)["Data"]["ContentID"]
+
+        # Experiment loaders also pass ContentID fields from remote summaries here.
+        if not isinstance(content_id, str):
+            raise TypeError("remote ContentID must be a str")
 
         response = _request.post_https(
             domain=self.domain,
@@ -508,8 +426,8 @@ class User:
     async def async_get_experiment(
         self,
         content_id: str,
-        category: Optional[enums.Category] = None,
-    ) -> Awaitable[dict]:
+        category: enums.Category | None = None,
+    ) -> dict:
         """Execute the async get experiment routine."""
         return await _async_wrapper(self.get_experiment, content_id, category)
 
@@ -531,19 +449,6 @@ class User:
             Use Experiment.update() and Experiment.upload() methods to publish experiments
 
         """
-        if not isinstance(summary_id, str):
-            raise TypeError(
-                f"Parameter `summary_id` must be of type `str`, but got value `{summary_id}` of type `{type(summary_id).__name__}`"
-            )
-        if not isinstance(category, Category):
-            raise TypeError(
-                f"Parameter `category` must be an instance of Category enum, but got value `{category}` of type `{type(category).__name__}`"
-            )
-        if not isinstance(image_counter, int):
-            raise TypeError(
-                f"Parameter `image_counter` must be of type `int`, but got value `{image_counter}` of type `{type(image_counter).__name__}`"
-            )
-
         response = _request.post_https(
             domain=self.domain,
             port=443,
@@ -565,14 +470,14 @@ class User:
 
     async def async_confirm_experiment(
         self, summary_id: str, category: enums.Category, image_counter: int
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async confirm experiment routine."""
         return await _async_wrapper(
             self.confirm_experiment, summary_id, category, image_counter
         )
 
     def remove_experiment(
-        self, summary_id: str, category: Category, reason: Optional[str] = None
+        self, summary_id: str, category: Category, reason: str | None = None
     ) -> dict:
         """Hide experiment
 
@@ -585,19 +490,6 @@ class User:
             dict: Physics-Lab-AR API response structure
 
         """
-        if not isinstance(summary_id, str):
-            raise TypeError(
-                f"Parameter `summary_id` must be of type `str`, but got value `{summary_id}` of type `{type(summary_id).__name__}`"
-            )
-        if not isinstance(category, Category):
-            raise TypeError(
-                f"Parameter `category` must be an instance of Category enum, but got value `{category}` of type `{type(category).__name__}`"
-            )
-        if not isinstance(reason, (str, type(None))):
-            raise TypeError(
-                f"Parameter `reason` must be of type `str` or None, but got value `{reason}` of type `{type(reason).__name__}`"
-            )
-
         _plar_ver = quantum_physics.get_quantum_physics_version()
         plar_ver = (
             f"{_plar_ver[0]}{_plar_ver[1]}{_plar_ver[2]}"
@@ -629,8 +521,8 @@ class User:
         self,
         summary_id: str,
         category: enums.Category,
-        reason: Optional[str] = None,
-    ) -> Awaitable[dict]:
+        reason: str | None = None,
+    ) -> dict:
         """Execute the async remove experiment routine."""
         return await _async_wrapper(
             self.remove_experiment, summary_id, category, reason
@@ -641,8 +533,8 @@ class User:
         target_id: str,
         target_type: str,
         content: str,
-        reply_id: Optional[str] = None,
-        special: Optional[str] = None,
+        reply_id: str | None = None,
+        special: str | None = None,
     ) -> dict:
         """Post comment
 
@@ -657,22 +549,6 @@ class User:
             dict: Physics-Lab-AR API response structure
 
         """
-        if not isinstance(target_id, str):
-            raise TypeError(
-                f"Parameter `target_id` must be of type `str`, but got value `{target_id}` of type `{type(target_id).__name__}`"
-            )
-        if not isinstance(content, str):
-            raise TypeError(
-                f"Parameter `content` must be of type `str`, but got value `{content}` of type `{type(content).__name__}`"
-            )
-        if not isinstance(target_type, str):
-            raise TypeError(
-                f"Parameter `target_type` must be of type `str`, but got value `{target_type}` of type `{type(target_type).__name__}`"
-            )
-        if not isinstance(reply_id, (str, type(None))):
-            raise TypeError(
-                f"Parameter `reply_id` must be of type `str` or None, but got value `{reply_id}` of type `{type(reply_id).__name__}`"
-            )
         if target_type not in ("User", "Discussion", "Experiment"):
             raise ValueError(
                 f"Parameter `target_type` must be one of ['User', 'Discussion', 'Experiment'], but got value `{target_type}`"
@@ -743,9 +619,9 @@ class User:
         target_id: str,
         target_type: str,
         content: str,
-        reply_id: Optional[str] = None,
-        special: Optional[str] = None,
-    ) -> Awaitable[dict]:
+        reply_id: str | None = None,
+        special: str | None = None,
+    ) -> dict:
         """Execute the async post comment routine."""
         return await _async_wrapper(
             self.post_comment, target_id, target_type, content, reply_id, special
@@ -762,14 +638,6 @@ class User:
             dict: Physics-Lab-AR API response structure
 
         """
-        if not isinstance(comment_id, str):
-            raise TypeError(
-                f"Parameter `comment_id` must be of type `str`, but got value `{comment_id}` of type `{type(comment_id).__name__}`"
-            )
-        if not isinstance(target_type, str):
-            raise TypeError(
-                f"Parameter `target_type` must be of type `str`, but got value `{target_type}` of type `{type(target_type).__name__}`"
-            )
         if target_type not in ("User", "Discussion", "Experiment"):
             raise ValueError(
                 f"Parameter `target_type` must be one of ['User', 'Discussion', 'Experiment'], but got value `{target_type}`"
@@ -792,9 +660,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_remove_comment(
-        self, comment_id: str, target_type: str
-    ) -> Awaitable[dict]:
+    async def async_remove_comment(self, comment_id: str, target_type: str) -> dict:
         """Execute the async remove comment routine."""
         return await _async_wrapper(self.remove_comment, comment_id, target_type)
 
@@ -804,7 +670,7 @@ class User:
         target_type: str,
         take: int = 16,
         skip: int = 0,
-        comment_id: Optional[str] = None,
+        comment_id: str | None = None,
     ) -> dict:
         """Get comment board information
 
@@ -819,26 +685,6 @@ class User:
             dict: Structure of the response body returned by Wushi API
 
         """
-        if not isinstance(target_id, str):
-            raise TypeError(
-                f"Parameter `target_id` must be of type `str`, but got value `{target_id}` of type `{type(target_id).__name__}`"
-            )
-        if not isinstance(target_type, str):
-            raise TypeError(
-                f"Parameter `target_type` must be of type `str`, but got value `{target_type}` of type `{type(target_type).__name__}`"
-            )
-        if not isinstance(take, int):
-            raise TypeError(
-                f"Parameter `take` must be of type `int`, but got value `{take}` of type `{type(take).__name__}`"
-            )
-        if not isinstance(skip, int):
-            raise TypeError(
-                f"Parameter `skip` must be of type `int`, but got value `{skip}` of type `{type(skip).__name__}`"
-            )
-        if not isinstance(comment_id, (str, type(None))):
-            raise TypeError(
-                f"Parameter `comment_id` must be of type `str` or None, but got value `{comment_id}` of type `{type(comment_id).__name__}`"
-            )
         if target_type not in ("User", "Discussion", "Experiment"):
             raise ValueError(
                 f"Parameter `target_type` must be one of ['User', 'Discussion', 'Experiment'], but got value `{target_type} of type '{target_type}'"
@@ -870,8 +716,8 @@ class User:
         target_type: str,
         take: int = 16,
         skip: int = 0,
-        comment_id: Optional[str] = None,
-    ) -> Awaitable[dict]:
+        comment_id: str | None = None,
+    ) -> dict:
         """Execute the async get comments routine."""
         return await _async_wrapper(
             self.get_comments, target_id, target_type, take, skip, comment_id
@@ -888,15 +734,6 @@ class User:
             dict: Physics-Lab-AR API response structure
 
         """
-        if not isinstance(content_id, str):
-            raise TypeError(
-                f"Parameter `content_id` must be of type `str`, but got value `{content_id}` of type `{type(content_id).__name__}`"
-            )
-        if not isinstance(category, Category):
-            raise TypeError(
-                f"Parameter `category` must be an instance of Category enum, but got value `{category}` of type `{type(category).__name__}`"
-            )
-
         response = _request.post_https(
             domain=self.domain,
             port=443,
@@ -925,7 +762,7 @@ class User:
 
     async def async_get_summary(
         self, content_id: str, category: enums.Category
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async get summary routine."""
         return await _async_wrapper(self.get_summary, content_id, category)
 
@@ -940,15 +777,6 @@ class User:
             dict: Physics-Lab-AR API response structure
 
         """
-        if not isinstance(content_id, str):
-            raise TypeError(
-                f"Parameter `content_id` must be of type `str`, but got value `{content_id}` of type `{type(content_id).__name__}`"
-            )
-        if not isinstance(category, Category):
-            raise TypeError(
-                f"Parameter `category` must be an instance of Category enum, but got value `{category}` of type `{type(category).__name__}`"
-            )
-
         response = _request.post_https(
             domain=self.domain,
             port=443,
@@ -968,7 +796,7 @@ class User:
 
     async def async_get_derivatives(
         self, content_id: str, category: enums.Category
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async get derivatives routine."""
         return await _async_wrapper(self.get_derivatives, content_id, category)
 
@@ -982,10 +810,6 @@ class User:
             dict: Physics-Lab-AR API response structure
 
         """
-        if not isinstance(name, str):
-            raise TypeError(
-                f"Parameter `name` must be of type `str`, but got value `{name}` of type `{type(name).__name__}`"
-            )
         response = _request.post_https(
             domain=self.domain,
             port=443,
@@ -1000,7 +824,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_get_user_by_name(self, name: str) -> Awaitable[dict]:
+    async def async_get_user_by_name(self, name: str) -> dict:
         """Execute the async get user by name routine."""
         return await _async_wrapper(self.get_user_by_name, name)
 
@@ -1014,10 +838,6 @@ class User:
             dict: Physics-Lab-AR API response structure
 
         """
-        if not isinstance(id, str):
-            raise TypeError(
-                f"Parameter `id` must be of type `str`, but got value `{id}` of type `{type(id).__name__}`"
-            )
         response = _request.post_https(
             domain=self.domain,
             port=443,
@@ -1032,7 +852,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_get_user_by_id(self, id: str) -> Awaitable[dict]:
+    async def async_get_user_by_id(self, id: str) -> dict:
         """Execute the async get user by id routine."""
         return await _async_wrapper(self.get_user_by_id, id)
 
@@ -1054,28 +874,17 @@ class User:
             Only for compatibility, use `get_user_by_id` or `get_user_by_name` is recommended
 
         """
-        if not isinstance(msg, str):
-            raise TypeError(
-                f"Parameter `msg` must be of type `str`, but got value `{msg}` of type {type(msg).__name__}`"
-            )
-        if not isinstance(get_user_mode, enums.GetUserMode):
-            raise TypeError(
-                f"Parameter `get_user_mode` must be an instance of type "
-                f"`physicslab.enums.GetUserMode`, but got value `{get_user_mode}` of type {type(get_user_mode).__name__}`"
-            )
-
-        if get_user_mode == enums.GetUserMode.by_id:
-            return self.get_user_by_id(msg)
-        elif get_user_mode == enums.GetUserMode.by_name:
-            return self.get_user_by_name(msg)
-        else:
-            errors.unreachable()
+        match get_user_mode:
+            case enums.GetUserMode.by_id:
+                return self.get_user_by_id(msg)
+            case enums.GetUserMode.by_name:
+                return self.get_user_by_name(msg)
 
     async def async_get_user(
         self,
         msg: str,
         get_user_mode: enums.GetUserMode,
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async get user routine."""
         return await _async_wrapper(self.get_user, msg, get_user_mode)
 
@@ -1102,7 +911,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_get_profile(self) -> Awaitable[dict]:
+    async def async_get_profile(self) -> dict:
         """Execute the async get profile routine."""
         return await _async_wrapper(self.get_profile)
 
@@ -1121,22 +930,6 @@ class User:
             dict: Physics-Lab-AR API response structure
 
         """
-        if not isinstance(content_id, str):
-            raise TypeError(
-                f"Parameter `content_id` must be of type `str`, but got value `{content_id}` of type `{type(content_id).__name__}`"
-            )
-        if not isinstance(category, Category):
-            raise TypeError(
-                f"Parameter `category` must be an instance of Category enum, but got value `{category}` of type `{type(category).__name__}`"
-            )
-        if not isinstance(status, bool):
-            raise TypeError(
-                f"Parameter `status` must be of type `bool`, but got value `{status}` of type `{type(status).__name__}`"
-            )
-        if not isinstance(star_type, int):
-            raise TypeError(
-                f"Parameter `star_type` must be of type `int`, but got value `{star_type}` of type `{type(star_type).__name__}`"
-            )
         if star_type not in (0, 1):
             raise ValueError(
                 f"Parameter `star_type` must be one of [0, 1], but got value `{star_type} of type '{star_type}'`"
@@ -1167,7 +960,7 @@ class User:
         category: enums.Category,
         star_type: int,
         status: bool = True,
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async star content routine."""
         return await _async_wrapper(
             self.star_content, content_id, category, star_type, status
@@ -1192,18 +985,6 @@ class User:
         """
         if policy is None or authorization is None:
             raise RuntimeError("Sorry, Physics-Lab-AR can't upload this iamge")
-        if not isinstance(policy, str):
-            raise TypeError(
-                f"Parameter `policy` must be of type `str`, but got value `{policy}` of type `{type(policy).__name__}`"
-            )
-        if not isinstance(authorization, str):
-            raise TypeError(
-                f"Parameter `authorization` must be of type `str`, but got value `{authorization}` of type `{type(authorization).__name__}`"
-            )
-        if not isinstance(image_path, pathlib.Path):
-            raise TypeError(
-                f"Parameter `image_path` must be of type `Path`, but got value `{image_path}` of type `{type(image_path).__name__}`"
-            )
         if not image_path.exists() or not image_path.is_file():
             raise FileNotFoundError(f"`{image_path}` not found")
 
@@ -1226,7 +1007,7 @@ class User:
 
     async def async_upload_image(
         self, policy: str, authorization: str, image_path: pathlib.Path
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async upload image routine."""
         return await _async_wrapper(
             self.upload_image, policy, authorization, image_path
@@ -1242,11 +1023,6 @@ class User:
             dict: Physics-Lab-AR API response structure
 
         """
-        if not isinstance(message_id, str):
-            raise TypeError(
-                f"Parameter `message_id` must be of type `str`, but got value `{message_id}` of type `{type(message_id).__name__}`"
-            )
-
         response = _request.post_https(
             domain=self.domain,
             port=443,
@@ -1263,7 +1039,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_get_message(self, message_id: str) -> Awaitable[dict]:
+    async def async_get_message(self, message_id: str) -> dict:
         """Execute the async get message routine."""
         return await _async_wrapper(self.get_message, message_id)
 
@@ -1291,19 +1067,6 @@ class User:
             raise TypeError(
                 f"Parameter `category_id` must be an integer within [0, 5], but got value `{category_id}` of type `{category_id}`"
             )
-        if not isinstance(skip, int):
-            raise TypeError(
-                f"Parameter `skip` must be of type `int`, but got value `{skip}` of type `{type(skip).__name__}`"
-            )
-        if not isinstance(take, int):
-            raise TypeError(
-                f"Parameter `take` must be of type `int`, but got value `{take}` of type `{type(take).__name__}`"
-            )
-        if not isinstance(no_templates, bool):
-            raise TypeError(
-                f"Parameter `no_templates` must be of type `bool`, but got value `{no_templates}` of type `{type(no_templates).__name__}`"
-            )
-
         response = _request.post_https(
             domain=self.domain,
             port=443,
@@ -1329,7 +1092,7 @@ class User:
         skip: int = 0,
         take: int = 16,
         no_templates: bool = True,
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async get messages routine."""
         return await _async_wrapper(
             self.get_messages, category_id, skip, take, no_templates
@@ -1354,23 +1117,6 @@ class User:
             dict: Physics-Lab-AR API response structure
 
         """
-        if not isinstance(content_id, str):
-            raise TypeError(
-                f"Parameter `content_id` must be of type `str`, but got value `{content_id}` of type `{type(content_id).__name__}`"
-            )
-        if not isinstance(category, Category):
-            raise TypeError(
-                f"Parameter `category` must be an instance of Category enum, but got value `{category}` of type `{type(category).__name__}`"
-            )
-        if not isinstance(skip, int):
-            raise TypeError(
-                f"Parameter `skip` must be of type `int`, but got value `{skip}` of type `{type(skip).__name__}`"
-            )
-        if not isinstance(take, int):
-            raise TypeError(
-                f"Parameter `take` must be of type `int`, but got value `{take}` of type `{type(take).__name__}`"
-            )
-
         response = _request.post_https(
             domain=self.domain,
             port=443,
@@ -1396,7 +1142,7 @@ class User:
         category: enums.Category,
         skip: int = 0,
         take: int = 16,
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async get supporters routine."""
         return await _async_wrapper(
             self.get_supporters, content_id, category, skip, take
@@ -1405,7 +1151,7 @@ class User:
     def get_relations(
         self,
         user_id: str,
-        display_type: str = "Follower",
+        display_type: RelationKind = "Follower",
         skip: int = 0,
         take: int = 20,
         query: str = "",  # TODO: This API may also support querying editors/volunteers.
@@ -1427,25 +1173,12 @@ class User:
             raise ValueError(
                 f"Parameter `display_type` must be one of ['Follower', 'Following'], but got value `{display_type}` of type `{display_type}`"
             )
-        if not isinstance(user_id, str):
-            raise TypeError(
-                f"Parameter `user_id` must be of type `str`, but got value `{user_id}` of type `{type(user_id).__name__}`"
-            )
-        if not isinstance(skip, int):
-            raise TypeError(
-                f"Parameter `skip` must be of type `int`, but got value `{skip}` of type `{type(skip).__name__}`"
-            )
-        if not isinstance(take, int):
-            raise TypeError(
-                f"Parameter `take` must be of type `int`, but got value `{take}` of type `{type(take).__name__}`"
-            )
 
-        if display_type == "Follower":
-            display_type_ = 0
-        elif display_type == "Following":
-            display_type_ = 1
-        else:
-            errors.unreachable()
+        match display_type:
+            case "Follower":
+                display_type_ = 0
+            case "Following":
+                display_type_ = 1
 
         response = _request.post_https(
             domain=self.domain,
@@ -1470,11 +1203,11 @@ class User:
     async def async_get_relations(
         self,
         user_id: str,
-        display_type: str = "Follower",
+        display_type: RelationKind = "Follower",
         skip: int = 0,
         take: int = 20,
         query: str = "",
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async get relations routine."""
         return await _async_wrapper(
             self.get_relations, user_id, display_type, skip, take, query
@@ -1491,14 +1224,6 @@ class User:
             dict: Physics-Lab-AR API response structure
 
         """
-        if not isinstance(target_id, str):
-            raise TypeError(
-                f"Parameter `target_id` must be of type `str`, but got value `{target_id}` of type `{type(target_id).__name__}`"
-            )
-        if not isinstance(action, bool):
-            raise TypeError(
-                f"Parameter `action` must be of type `bool`, but got value `{action}` of type `{type(action).__name__}`"
-            )
 
         response = _request.post_https(
             domain=self.domain,
@@ -1517,9 +1242,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_follow(
-        self, target_id: str, action: bool = True
-    ) -> Awaitable[dict]:
+    async def async_follow(self, target_id: str, action: bool = True) -> dict:
         """Execute the async follow routine."""
         return await _async_wrapper(self.follow, target_id, action)
 
@@ -1533,10 +1256,6 @@ class User:
             dict: Physics-Lab-AR API response structure
 
         """
-        if not isinstance(nickname, str):
-            raise TypeError(
-                f"Parameter `nickname` must be of type `str`, but got value `{nickname}` of type {type(nickname).__name__}`"
-            )
 
         response = _request.post_https(
             domain=self.domain,
@@ -1555,7 +1274,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_rename(self, nickname: str) -> Awaitable[dict]:
+    async def async_rename(self, nickname: str) -> dict:
         """Execute the async rename routine."""
         return await _async_wrapper(self.rename, nickname)
 
@@ -1569,10 +1288,6 @@ class User:
             dict: Physics-Lab-AR API response structure
 
         """
-        if not isinstance(target, str):
-            raise TypeError(
-                f"Parameter `target` must be of type `str`, but got value `{target}` of type `{type(target).__name__}`"
-            )
 
         response = _request.post_https(
             domain=self.domain,
@@ -1591,7 +1306,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_modify_information(self, target: str) -> Awaitable[dict]:
+    async def async_modify_information(self, target: str) -> dict:
         """Execute the async modify information routine."""
         return await _async_wrapper(self.modify_information, target)
 
@@ -1606,14 +1321,6 @@ class User:
             dict: Physics-Lab-AR API response structure
 
         """
-        if not isinstance(activity_id, str):
-            raise TypeError(
-                f"Parameter `activity_id` must be of type `str`, but got value `{activity_id}` of type `{type(activity_id).__name__}`"
-            )
-        if not isinstance(index, int):
-            raise TypeError(
-                f"Parameter `index` must be of type `int`, but got value `{index}` of type `{type(index).__name__}`"
-            )
         if index < 0:
             raise ValueError(
                 f"Parameter `index` must be a non-negative integer, but got value `{index}`"
@@ -1637,9 +1344,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_receive_bonus(
-        self, activity_id: str, index: int
-    ) -> Awaitable[dict]:
+    async def async_receive_bonus(self, activity_id: str, index: int) -> dict:
         """Execute the async receive bonus routine."""
         return await _async_wrapper(self.receive_bonus, activity_id, index)
 
@@ -1655,18 +1360,6 @@ class User:
             dict: Physics-Lab-AR API response structure
 
         """
-        if not isinstance(target_id, str):
-            raise TypeError(
-                f"Parameter target_id must be of type `str`, but got value `{target_id}` of type `{type(target_id).__name__}`"
-            )
-        if not isinstance(reason, str):
-            raise TypeError(
-                f"Parameter reason must be of type `str`, but got value `{reason}` of type `{type(reason).__name__}`"
-            )
-        if not isinstance(length, int):
-            raise TypeError(
-                f"Parameter length must be of type `int`, but got value `{length}` of type `{type(length).__name__}`"
-            )
 
         if length <= 0:  # TODO Try negative number someday
             raise ValueError
@@ -1689,9 +1382,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_ban(
-        self, target_id: str, reason: str, length: int
-    ) -> Awaitable[dict]:
+    async def async_ban(self, target_id: str, reason: str, length: int) -> dict:
         """Execute the async ban routine."""
         return await _async_wrapper(self.ban, target_id, reason, length)
 
@@ -1706,14 +1397,6 @@ class User:
             dict: Physics-Lab-AR API response structure
 
         """
-        if not isinstance(target_id, str):
-            raise TypeError(
-                f"Parameter target_id must be of type `str`, but got value `{target_id}` of type `{type(target_id).__name__}`"
-            )
-        if not isinstance(reason, str):
-            raise TypeError(
-                f"Parameter reason must be of type `str`, but got value `{reason}` of type `{type(reason).__name__}`"
-            )
 
         response = _request.post_https(
             domain=self.domain,
@@ -1732,7 +1415,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_unban(self, target_id: str, reason: str) -> Awaitable[dict]:
+    async def async_unban(self, target_id: str, reason: str) -> dict:
         """Execute the async unban routine."""
         return await _async_wrapper(self.unban, target_id, reason)
 
@@ -1792,14 +1475,6 @@ def email_login(
     domain: str = "physics-api-cn.turtlesim.com",
 ) -> User:
     """Login to Physics-Lab-AR via email."""
-    if not isinstance(email, str):
-        raise TypeError(
-            f"Parameter email must be of type `str`, but got value {email} of type `{type(email).__name__}`"
-        )
-    if not isinstance(password, str):
-        raise TypeError(
-            f"Parameter password must be of type `str`, but got value {password} of type `{type(password).__name__}`"
-        )
 
     _version = quantum_physics.get_quantum_physics_version()
     if _version is not None:
@@ -1852,14 +1527,6 @@ def token_login(
     domain: str = "physics-api-cn.turtlesim.com",
 ) -> User:
     """Login to Physics-Lab-AR via token."""
-    if not isinstance(token, str):
-        raise TypeError(
-            f"Parameter email must be of type `str`, but got value {token} of type `{type(token).__name__}`"
-        )
-    if not isinstance(auth_code, str):
-        raise TypeError(
-            f"Parameter password must be of type `str`, but got value {auth_code} of type `{type(auth_code).__name__}`"
-        )
 
     _version = quantum_physics.get_quantum_physics_version()
     if _version is not None:
@@ -1933,14 +1600,6 @@ def preference_login(
             bound, or the cached credentials are invalid.
 
     """
-    if not isinstance(preference_path, pathlib.Path):
-        raise TypeError(
-            f"Parameter `preference_path` must be of type `pathlib.Path`, but got value `{preference_path}` of type `{type(preference_path).__name__}`"
-        )
-    if not isinstance(region, str):
-        raise TypeError(
-            f"Parameter `region` must be of type `str`, but got value `{region}` of type `{type(region).__name__}`"
-        )
 
     token, auth_code = quantum_physics.get_cached_login(preference_path, region)
     return token_login(token, auth_code, domain)
@@ -1948,7 +1607,7 @@ def preference_login(
 
 async def async_anonymous_login(
     domain: str = "physics-api-cn.turtlesim.com",
-) -> Awaitable[User]:
+) -> User:
     """Execute the async anonymous login routine."""
     return await _async_wrapper(anonymous_login, domain)
 
@@ -1957,7 +1616,7 @@ async def async_email_login(
     email: str,
     password: str,
     domain: str = "physics-api-cn.turtlesim.com",
-) -> Awaitable[User]:
+) -> User:
     """Execute the async email login routine."""
     return await _async_wrapper(email_login, email, password, domain)
 
@@ -1966,7 +1625,7 @@ async def async_token_login(
     token: str,
     auth_code: str,
     domain: str = "physics-api-cn.turtlesim.com",
-) -> Awaitable[User]:
+) -> User:
     """Execute the async token login routine."""
     return await _async_wrapper(token_login, token, auth_code, domain)
 
@@ -1975,6 +1634,6 @@ async def async_preference_login(
     preference_path: pathlib.Path,
     region: str = "China",
     domain: str = "physics-api-cn.turtlesim.com",
-) -> Awaitable[User]:
+) -> User:
     """Execute the async preference login routine."""
     return await _async_wrapper(preference_login, preference_path, region, domain)

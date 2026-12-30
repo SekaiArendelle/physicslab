@@ -5,12 +5,9 @@ import json
 import pathlib
 import tempfile
 import unittest
-
 from unittest import mock
 
-from physicslab import quantum_physics
-from physicslab import web
-
+from physicslab import quantum_physics, web
 
 # Source indexes of the forward ShiftRows transform in Rijndael's
 # column-major state (row *r* is shifted left by *r* columns).
@@ -120,10 +117,38 @@ class TestGetCachedLogin(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Token"):
             quantum_physics.get_cached_login(path)
 
-    def test_invalid_region_type(self):
-        path = _write_preference_file(self.directory, self.payload)
-        with self.assertRaises(TypeError):
-            quantum_physics.get_cached_login(path, region=42)
+    def test_external_preference_structure_is_validated(self):
+        for payload in (None, [], {}, {"Regions": []}, {"Regions": {"China": []}}):
+            with (
+                self.subTest(payload=payload),
+                mock.patch.object(
+                    quantum_physics,
+                    "_decrypt_preference_file",
+                    return_value=json.dumps(payload),
+                ),
+                self.assertRaisesRegex(ValueError, "region"),
+            ):
+                quantum_physics.get_cached_login(
+                    self.directory / "Preference.encyrpted"
+                )
+
+    def test_external_credential_values_are_validated(self):
+        for field in ("Token", "AuthCode"):
+            for invalid in (None, "", 42, []):
+                region = {"Token": "test-token", "AuthCode": "test-auth-code"}
+                region[field] = invalid
+                with (
+                    self.subTest(field=field, invalid=invalid),
+                    mock.patch.object(
+                        quantum_physics,
+                        "_decrypt_preference_file",
+                        return_value=json.dumps({"Regions": {"China": region}}),
+                    ),
+                    self.assertRaisesRegex(ValueError, field),
+                ):
+                    quantum_physics.get_cached_login(
+                        self.directory / "Preference.encyrpted"
+                    )
 
 
 class TestPreferenceLogin(unittest.TestCase):
@@ -144,13 +169,16 @@ class TestPreferenceLogin(unittest.TestCase):
         )
         self.assertEqual(result, "logged-in-user")
 
-    def test_invalid_argument_types(self):
-        with self.assertRaises(TypeError):
-            web.preference_login("C:/games/Quantum Physics/Preference.encyrpted")
-        with self.assertRaises(TypeError):
-            web.preference_login(
-                pathlib.Path("C:/path/Preference.encyrpted"), region=42
-            )
+    def test_invalid_cached_data_does_not_attempt_login(self):
+        with (
+            mock.patch.object(
+                quantum_physics, "get_cached_login", side_effect=ValueError("bad cache")
+            ),
+            mock.patch("physicslab.web.api.token_login") as login,
+            self.assertRaisesRegex(ValueError, "bad cache"),
+        ):
+            web.preference_login(pathlib.Path("C:/path/Preference.encyrpted"))
+        login.assert_not_called()
 
 
 class TestAsyncPreferenceLogin(unittest.IsolatedAsyncioTestCase):

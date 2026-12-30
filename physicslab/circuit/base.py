@@ -1,8 +1,10 @@
 """Base classes for circuit elements and pin connections."""
 
 import abc
+from collections.abc import Generator, Iterator
+
 from physicslab import coordinate_system
-from physicslab._typing import Optional, CircuitElementData, Iterator, Tuple, Generator
+from physicslab._typing import CircuitElementData
 
 
 class CircuitBase:
@@ -12,7 +14,7 @@ class CircuitBase:
     __rotation: coordinate_system.Rotation
     __identifier: str
     __lock_status: bool
-    __label: Optional[str]
+    __label: str | None
 
     def __init__(
         self,
@@ -20,13 +22,8 @@ class CircuitBase:
         rotation: coordinate_system.Rotation,
         identifier: str,
         lock_status: bool,
-        label: Optional[str],
+        label: str | None,
     ) -> None:
-        if not isinstance(position, coordinate_system.Position):
-            raise TypeError(
-                f"position must be an instance of coordinate_system.Position, "
-                f"got {type(position).__name__}"
-            )
         self.position = position
         self.rotation = rotation
         self.identifier = identifier
@@ -40,10 +37,6 @@ class CircuitBase:
 
     @identifier.setter
     def identifier(self, value: str) -> None:
-        if not isinstance(value, str):
-            raise TypeError(
-                f"identifier must be of type `str`, but got value {value} of type `{type(value).__name__}`"
-            )
         self.__identifier = value
 
     @property
@@ -53,11 +46,6 @@ class CircuitBase:
 
     @rotation.setter
     def rotation(self, value: coordinate_system.Rotation) -> None:
-        if not isinstance(value, coordinate_system.Rotation):
-            raise TypeError(
-                f"rotation must be an instance of coordinate_system.Rotation, got {type(value).__name__}"
-            )
-
         self.__rotation = value
 
     @property
@@ -70,11 +58,6 @@ class CircuitBase:
         self,
         value: coordinate_system.Position,
     ) -> None:
-        if not isinstance(value, coordinate_system.Position):
-            raise TypeError(
-                f"position must be an instance of coordinate_system.Position, got {type(value).__name__}"
-            )
-
         self.__position = value
 
     @property
@@ -84,25 +67,15 @@ class CircuitBase:
 
     @lock_status.setter
     def lock_status(self, value: bool) -> None:
-        if not isinstance(value, bool):
-            raise TypeError(
-                f"lock_status must be of type `bool`, but got value {value} of type {type(value).__name__}"
-            )
-
         self.__lock_status = value
 
     @property
-    def label(self) -> Optional[str]:
+    def label(self) -> str | None:
         """Optional user-visible label for this element."""
         return self.__label
 
     @label.setter
-    def label(self, value: Optional[str]) -> None:
-        if not isinstance(value, (str, type(None))):
-            raise TypeError(
-                f"label must be of type `Optional[str]`, but got value {value} of type `{type(value).__name__}`"
-            )
-
+    def label(self, value: str | None) -> None:
         self.__label = value
 
     @abc.abstractmethod
@@ -112,7 +85,7 @@ class CircuitBase:
             "Subclasses of CircuitBase must implement the as_dict method"
         )
 
-    def all_pins(self) -> Iterator[Tuple[str, "Pin"]]:
+    def all_pins(self) -> Iterator[tuple[str, Pin]]:
         """Yield ``(pin_name, pin_instance)`` pairs for all pins on this element."""
         if type(self) is CircuitBase:
             raise NotImplementedError(
@@ -131,7 +104,7 @@ class CircuitBase:
 
     @classmethod
     @abc.abstractmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         """Iterate over all the properties of this class that are Pin instances.
 
         This method must be implemented by subclasses; it is used by the default
@@ -170,11 +143,6 @@ class Pin:
 
     @element.setter
     def element(self, value: CircuitBase) -> None:
-        if not isinstance(value, CircuitBase):
-            raise TypeError(
-                f"element must be of type `CircuitBase`, but got value {value} of type `{type(value).__name__}`"
-            )
-
         self.__element = value
 
     @property
@@ -184,11 +152,6 @@ class Pin:
 
     @pin_label.setter
     def pin_label(self, value: int) -> None:
-        if not isinstance(value, int):
-            raise TypeError(
-                f"pin_label must be of type `int`, but got value {value} of type `{type(value).__name__}`"
-            )
-
         self.__pin_label = value
 
     @property
@@ -198,11 +161,6 @@ class Pin:
 
     @pin_name.setter
     def pin_name(self, value: str) -> None:
-        if not isinstance(value, str):
-            raise TypeError(
-                f"pin_name must be of type `str`, but got value {value} of type `{type(value).__name__}`"
-            )
-
         self.__pin_name = value
 
     def __eq__(self, other) -> bool:

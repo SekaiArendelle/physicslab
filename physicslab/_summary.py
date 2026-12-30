@@ -1,12 +1,12 @@
 import time
+from typing import Any
+
 from physicslab import enums
-from physicslab._typing import Optional, Set, List, Dict, Any
-from physicslab.errors import ExperimentTypeError
 from physicslab._experiment import (
-    serialize_introduction,
-    deserialize_introduction,
-    serialize_tags,
     construct_tags,
+    deserialize_introduction,
+    serialize_introduction,
+    serialize_tags,
 )
 
 
@@ -14,22 +14,22 @@ class Summary:
     """Summary information about an experiment, as displayed in Physics-Lab-AR."""
 
     __experiment_type: int
-    __subject: Optional[str]
-    __description: Optional[str]
-    __tags: Set[enums.Tag]
+    __subject: str | None
+    __description: str | None
+    __tags: set[enums.Tag]
     __type_tag: str
-    __parent_id: Optional[str]
-    __parent_name: Optional[str]
-    __parent_category: Optional[str]
-    __content_id: Optional[str]
-    __editor: Optional[str]
-    __coauthors: List[Any]
-    __localized_description: Optional[str]
-    __model_id: Optional[str]
-    __model_name: Optional[str]
-    __model_tags: List[str]
+    __parent_id: str | None
+    __parent_name: str | None
+    __parent_category: str | None
+    __content_id: str | None
+    __editor: str | None
+    __coauthors: list[Any]
+    __localized_description: str | None
+    __model_id: str | None
+    __model_name: str | None
+    __model_tags: list[str]
     __version: int
-    __language: Optional[str]
+    __language: str | None
     __visits: int
     __stars: int
     __supports: int
@@ -40,35 +40,35 @@ class Summary:
     __creation_date: int
     __update_date: int
     __sorting_date: int
-    __summary_id: Optional[str]
-    __category: Optional[str]
-    __localized_subject: Optional[str]
+    __summary_id: str | None
+    __category: str | None
+    __localized_subject: str | None
     __image: int
     __image_region: int
-    __user: Dict[str, Any]
+    __user: dict[str, Any]
     __visibility: int
-    __settings: Dict[str, Any]
+    __settings: dict[str, Any]
     __multilingual: bool
 
     def __init__(
         self,
         experiment_type: int,
-        subject: Optional[str],
-        description: Optional[str],
-        tags: Set[enums.Tag],
+        subject: str | None,
+        description: str | None,
+        tags: set[enums.Tag],
         type_tag: str,
-        parent_id: Optional[str],
-        parent_name: Optional[str],
-        parent_category: Optional[str],
-        content_id: Optional[str],
-        editor: Optional[str],
-        coauthors: List[Any],
-        localized_description: Optional[str],
-        model_id: Optional[str],
-        model_name: Optional[str],
-        model_tags: List[str],
+        parent_id: str | None,
+        parent_name: str | None,
+        parent_category: str | None,
+        content_id: str | None,
+        editor: str | None,
+        coauthors: list[Any],
+        localized_description: str | None,
+        model_id: str | None,
+        model_name: str | None,
+        model_tags: list[str],
         version: int,
-        language: Optional[str],
+        language: str | None,
         visits: int,
         stars: int,
         supports: int,
@@ -79,14 +79,14 @@ class Summary:
         creation_date: int,
         update_date: int,
         sorting_date: int,
-        summary_id: Optional[str],
-        category: Optional[str],
-        localized_subject: Optional[str],
+        summary_id: str | None,
+        category: str | None,
+        localized_subject: str | None,
         image: int,
         image_region: int,
-        user: Dict[str, Any],
+        user: dict[str, Any],
         visibility: int,
-        settings: Dict[str, Any],
+        settings: dict[str, Any],
         multilingual: bool,
     ) -> None:
         self.experiment_type = experiment_type
@@ -132,50 +132,30 @@ class Summary:
 
     @experiment_type.setter
     def experiment_type(self, experiment_type: int) -> None:
-        if not isinstance(experiment_type, int):
-            raise TypeError(
-                f"experiment_type must be of type `int`, but got value {experiment_type} of type {type(experiment_type).__name__}"
-            )
         self.__experiment_type = experiment_type
 
     @property
-    def subject(self) -> Optional[str]:
+    def subject(self) -> str | None:
         return self.__subject
 
     @subject.setter
-    def subject(self, subject: Optional[str]) -> None:
-        if not isinstance(subject, (str, type(None))):
-            raise TypeError(
-                f"subject must be of type `str | None`, but got value {subject} of type {type(subject).__name__}"
-            )
+    def subject(self, subject: str | None) -> None:
         self.__subject = subject
 
     @property
-    def description(self) -> Optional[str]:
+    def description(self) -> str | None:
         return self.__description
 
     @description.setter
-    def description(self, description: Optional[str]) -> None:
-        if not isinstance(description, (str, type(None))):
-            raise TypeError(
-                f"description must be of type `str | None`, but got value {description} of type {type(description).__name__}"
-            )
+    def description(self, description: str | None) -> None:
         self.__description = description
 
     @property
-    def tags(self) -> Set[enums.Tag]:
+    def tags(self) -> set[enums.Tag]:
         return self.__tags.copy()
 
     @tags.setter
-    def tags(self, tags: Set[enums.Tag]) -> None:
-        if not isinstance(tags, set):
-            raise TypeError(
-                f"tags must be of type `set[Tag]`, but got value {tags} of type {type(tags).__name__}"
-            )
-        if not all(isinstance(tag, enums.Tag) for tag in tags):
-            raise TypeError(
-                f"tags must be of type `set[Tag]`, but got value {tags} of type `set` containing non-Tag elements"
-            )
+    def tags(self, tags: set[enums.Tag]) -> None:
         self.__tags = tags.copy()
 
     @property
@@ -184,90 +164,86 @@ class Summary:
 
     @type_tag.setter
     def type_tag(self, type_tag: str) -> None:
-        if not isinstance(type_tag, str):
-            raise TypeError(
-                f"type_tag must be of type `str`, but got value {type_tag} of type {type(type_tag).__name__}"
-            )
         self.__type_tag = type_tag
 
     @property
-    def parent_id(self) -> Optional[str]:
+    def parent_id(self) -> str | None:
         return self.__parent_id
 
     @parent_id.setter
-    def parent_id(self, parent_id: Optional[str]) -> None:
+    def parent_id(self, parent_id: str | None) -> None:
         self.__parent_id = parent_id
 
     @property
-    def parent_name(self) -> Optional[str]:
+    def parent_name(self) -> str | None:
         return self.__parent_name
 
     @parent_name.setter
-    def parent_name(self, parent_name: Optional[str]) -> None:
+    def parent_name(self, parent_name: str | None) -> None:
         self.__parent_name = parent_name
 
     @property
-    def parent_category(self) -> Optional[str]:
+    def parent_category(self) -> str | None:
         return self.__parent_category
 
     @parent_category.setter
-    def parent_category(self, parent_category: Optional[str]) -> None:
+    def parent_category(self, parent_category: str | None) -> None:
         self.__parent_category = parent_category
 
     @property
-    def content_id(self) -> Optional[str]:
+    def content_id(self) -> str | None:
         return self.__content_id
 
     @content_id.setter
-    def content_id(self, content_id: Optional[str]) -> None:
+    def content_id(self, content_id: str | None) -> None:
         self.__content_id = content_id
 
     @property
-    def editor(self) -> Optional[str]:
+    def editor(self) -> str | None:
         return self.__editor
 
     @editor.setter
-    def editor(self, editor: Optional[str]) -> None:
+    def editor(self, editor: str | None) -> None:
         self.__editor = editor
 
     @property
-    def coauthors(self) -> List[Any]:
+    def coauthors(self) -> list[Any]:
         return list(self.__coauthors)
 
     @coauthors.setter
-    def coauthors(self, coauthors: List[Any]) -> None:
+    def coauthors(self, coauthors: list[Any]) -> None:
         self.__coauthors = list(coauthors)
 
     @property
-    def localized_description(self) -> Optional[str]:
+    def localized_description(self) -> str | None:
         return self.__localized_description
 
     @localized_description.setter
-    def localized_description(self, localized_description: Optional[str]) -> None:
+    def localized_description(self, localized_description: str | None) -> None:
         self.__localized_description = localized_description
 
     @property
-    def model_id(self) -> Optional[str]:
+    def model_id(self) -> str | None:
         return self.__model_id
 
     @model_id.setter
-    def model_id(self, model_id: Optional[str]) -> None:
+    def model_id(self, model_id: str | None) -> None:
         self.__model_id = model_id
 
     @property
-    def model_name(self) -> Optional[str]:
+    def model_name(self) -> str | None:
         return self.__model_name
 
     @model_name.setter
-    def model_name(self, model_name: Optional[str]) -> None:
+    def model_name(self, model_name: str | None) -> None:
         self.__model_name = model_name
 
     @property
-    def model_tags(self) -> List[str]:
+    def model_tags(self) -> list[str]:
         return list(self.__model_tags)
 
     @model_tags.setter
-    def model_tags(self, model_tags: List[str]) -> None:
+    def model_tags(self, model_tags: list[str]) -> None:
         self.__model_tags = list(model_tags)
 
     @property
@@ -279,11 +255,11 @@ class Summary:
         self.__version = version
 
     @property
-    def language(self) -> Optional[str]:
+    def language(self) -> str | None:
         return self.__language
 
     @language.setter
-    def language(self, language: Optional[str]) -> None:
+    def language(self, language: str | None) -> None:
         self.__language = language
 
     @property
@@ -367,27 +343,27 @@ class Summary:
         self.__sorting_date = sorting_date
 
     @property
-    def summary_id(self) -> Optional[str]:
+    def summary_id(self) -> str | None:
         return self.__summary_id
 
     @summary_id.setter
-    def summary_id(self, summary_id: Optional[str]) -> None:
+    def summary_id(self, summary_id: str | None) -> None:
         self.__summary_id = summary_id
 
     @property
-    def category(self) -> Optional[str]:
+    def category(self) -> str | None:
         return self.__category
 
     @category.setter
-    def category(self, category: Optional[str]) -> None:
+    def category(self, category: str | None) -> None:
         self.__category = category
 
     @property
-    def localized_subject(self) -> Optional[str]:
+    def localized_subject(self) -> str | None:
         return self.__localized_subject
 
     @localized_subject.setter
-    def localized_subject(self, localized_subject: Optional[str]) -> None:
+    def localized_subject(self, localized_subject: str | None) -> None:
         self.__localized_subject = localized_subject
 
     @property
@@ -407,11 +383,11 @@ class Summary:
         self.__image_region = image_region
 
     @property
-    def user(self) -> Dict[str, Any]:
+    def user(self) -> dict[str, Any]:
         return dict(self.__user)
 
     @user.setter
-    def user(self, user: Dict[str, Any]) -> None:
+    def user(self, user: dict[str, Any]) -> None:
         self.__user = dict(user)
 
     @property
@@ -423,11 +399,11 @@ class Summary:
         self.__visibility = visibility
 
     @property
-    def settings(self) -> Dict[str, Any]:
+    def settings(self) -> dict[str, Any]:
         return dict(self.__settings)
 
     @settings.setter
-    def settings(self, settings: Dict[str, Any]) -> None:
+    def settings(self, settings: dict[str, Any]) -> None:
         self.__settings = dict(settings)
 
     @property
@@ -479,14 +455,10 @@ class Summary:
 
 
 def construct_summary_from_plsav_dict(
-    summary_dict: Optional[dict],
+    summary_dict: dict | None,
     experiment_type: int,
     type_tag: str,
 ) -> Summary:
-    if not isinstance(experiment_type, int):
-        raise TypeError(
-            f"experiment_type must be of type `int`, but got value {experiment_type} of type {type(experiment_type).__name__}"
-        )
     if summary_dict is None:
         return Summary(
             experiment_type=experiment_type,
@@ -539,9 +511,15 @@ def construct_summary_from_plsav_dict(
             f"summary_dict must be of type `dict | None`, but got value {summary_dict} of type {type(summary_dict).__name__}"
         )
 
+    subject = summary_dict["Subject"]
+    if not isinstance(subject, (str, type(None))):
+        raise TypeError(
+            f"subject must be of type `str | None`, but got value {subject} of type {type(subject).__name__}"
+        )
+
     return Summary(
         experiment_type=experiment_type,
-        subject=summary_dict["Subject"],
+        subject=subject,
         description=deserialize_introduction(summary_dict["Description"]),
         tags=construct_tags(summary_dict["Tags"], type_tag=type_tag),
         type_tag=type_tag,

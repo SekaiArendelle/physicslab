@@ -1,27 +1,26 @@
+import inspect
 import os
 import pathlib
-import inspect
 import re
 import unittest
 
-from tests import _constant, support
-
 from physicslab import (
-    Position,
-    Rotation,
     ColorOfWire,
-    generate_a_new_sav_path,
-    crt_circuit_experiment,
-    load_circuit_experiment_by_file_path,
-    load_circuit_experiment_by_sav_name,
-    find_path_of_sav_name,
     ElementExistError,
     ElementNotExistError,
     ExperimentNotExistError,
+    Position,
+    Rotation,
+    crt_circuit_experiment,
+    find_path_of_sav_name,
+    generate_a_new_sav_path,
+    load_circuit_experiment_by_file_path,
+    load_circuit_experiment_by_sav_name,
 )
 from physicslab.circuit import elements
 from physicslab.circuit.base import CircuitBase
-from physicslab.enums import SwitchState, PDTSwitchState, Tag
+from physicslab.enums import PDTSwitchState, SwitchState, Tag
+from tests import _constant, support
 
 
 class TestCircuitExperiment(support.SaveDirectoryTestCase):

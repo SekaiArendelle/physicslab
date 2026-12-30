@@ -1,9 +1,10 @@
 """Concrete electromagnetism element classes (charges, magnets, etc.)."""
 
 import uuid
+
 from physicslab import coordinate_system
+
 from ._base import ElectromagnetismBase
-from physicslab._typing import Optional
 
 
 class NegativeCharge(ElectromagnetismBase):
@@ -13,7 +14,7 @@ class NegativeCharge(ElectromagnetismBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 0),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         velocity: coordinate_system.Velocity = coordinate_system.Velocity(0, 0, 0),
         angular_velocity: coordinate_system.AngularVelocity = coordinate_system.AngularVelocity(
             0, 0, 0
@@ -61,7 +62,7 @@ class PositiveCharge(ElectromagnetismBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 0),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         velocity: coordinate_system.Velocity = coordinate_system.Velocity(0, 0, 0),
         angular_velocity: coordinate_system.AngularVelocity = coordinate_system.AngularVelocity(
             0, 0, 0
@@ -109,7 +110,7 @@ class NegativeTestCharge(ElectromagnetismBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 0),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         velocity: coordinate_system.Velocity = coordinate_system.Velocity(0, 0, 0),
         angular_velocity: coordinate_system.AngularVelocity = coordinate_system.AngularVelocity(
             0, 0, 0
@@ -161,7 +162,7 @@ class PositiveTestCharge(ElectromagnetismBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 0),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         velocity: coordinate_system.Velocity = coordinate_system.Velocity(0, 0, 0),
         angular_velocity: coordinate_system.AngularVelocity = coordinate_system.AngularVelocity(
             0, 0, 0
@@ -213,7 +214,7 @@ class BarMagnet(ElectromagnetismBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 0),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         velocity: coordinate_system.Velocity = coordinate_system.Velocity(0, 0, 0),
         angular_velocity: coordinate_system.AngularVelocity = coordinate_system.AngularVelocity(
             0, 0, 0
@@ -261,7 +262,7 @@ class Compass(ElectromagnetismBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 0),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         velocity: coordinate_system.Velocity = coordinate_system.Velocity(0, 0, 0),
         angular_velocity: coordinate_system.AngularVelocity = coordinate_system.AngularVelocity(
             0, 0, 0
@@ -309,7 +310,7 @@ class UniformMagneticField(ElectromagnetismBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 0),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         velocity: coordinate_system.Velocity = coordinate_system.Velocity(0, 0, 0),
         angular_velocity: coordinate_system.AngularVelocity = coordinate_system.AngularVelocity(
             0, 0, 0

@@ -1,19 +1,13 @@
 """Provide logic circuit related functionality."""
 
 import uuid
-from physicslab import quantum_physics
+from collections.abc import Generator
+from typing import cast, final
+
+from physicslab import coordinate_system, quantum_physics
+from physicslab._typing import CircuitElementData, num_type
+
 from ..base import CircuitBase, InputPin, OutputPin
-from physicslab._typing import (
-    Optional,
-    num_type,
-    CircuitElementData,
-    final,
-    Tuple,
-    Iterator,
-    Generator,
-    cast,
-)
-from physicslab import coordinate_system
 
 
 class LogicInput(CircuitBase):
@@ -29,22 +23,10 @@ class LogicInput(CircuitBase):
         output_status: bool = False,
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
-        if not isinstance(high_level, (int, float)):
-            raise TypeError(
-                f"high_level must be of type `int | float`, but got value `{high_level}` of type {type(high_level).__name__}"
-            )
-        if not isinstance(low_level, (int, float)):
-            raise TypeError(
-                f"low_level must be of type `int | float`, but got value `{low_level}` of type {type(low_level).__name__}"
-            )
-        if not isinstance(output_status, bool):
-            raise TypeError(
-                f"output_status must be of type `bool`, but got value `{output_status}` of type {type(output_status).__name__}"
-            )
         if low_level > high_level:
             raise ValueError(
                 f"low_level ({low_level}) must be less than or equal to high_level ({high_level})"
@@ -98,7 +80,7 @@ class LogicInput(CircuitBase):
         return "逻辑输入"
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "o", cast(property, cls.o)
 
     @property
@@ -122,18 +104,10 @@ class LogicOutput(CircuitBase):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
-        if not isinstance(high_level, (int, float)):
-            raise TypeError(
-                f"high_level must be of type `int | float`, but got value `{high_level}` of type {type(high_level).__name__}"
-            )
-        if not isinstance(low_level, (int, float)):
-            raise TypeError(
-                f"low_level must be of type `int | float`, but got value `{low_level}` of type {type(low_level).__name__}"
-            )
         self.high_level: num_type = high_level
         self.low_level: num_type = low_level
         self._i_pin = InputPin(self, 0, "i")
@@ -181,7 +155,7 @@ class LogicOutput(CircuitBase):
         return "逻辑输出"
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "i", cast(property, cls.i)
 
     @property
@@ -205,17 +179,9 @@ class _2PinGate(CircuitBase):
         high_level: num_type,
         low_level: num_type,
         identifier: str,
-        label: Optional[str],
+        label: str | None,
         lock_status: bool,
     ) -> None:
-        if not isinstance(high_level, (int, float)):
-            raise TypeError(
-                f"high_level must be of type `int | float`, but got value `{high_level}` of type {type(high_level).__name__}"
-            )
-        if not isinstance(low_level, (int, float)):
-            raise TypeError(
-                f"low_level must be of type `int | float`, but got value `{low_level}` of type {type(low_level).__name__}"
-            )
         self.high_level: num_type = high_level
         self.low_level: num_type = low_level
         self._i_pin = InputPin(self, 0, "i")
@@ -225,7 +191,7 @@ class _2PinGate(CircuitBase):
         super().__init__(position, rotation, identifier, lock_status, label)
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "i", cast(property, cls.i)
         yield "o", cast(property, cls.o)
 
@@ -253,8 +219,8 @@ class YesGate(_2PinGate):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -322,8 +288,8 @@ class NoGate(_2PinGate):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -394,17 +360,9 @@ class _3PinGate(CircuitBase):
         high_level: num_type,
         low_level: num_type,
         identifier: str,
-        label: Optional[str],
+        label: str | None,
         lock_status: bool,
     ) -> None:
-        if not isinstance(high_level, (int, float)):
-            raise TypeError(
-                f"high_level must be of type `int | float`, but got value `{high_level}` of type {type(high_level).__name__}"
-            )
-        if not isinstance(low_level, (int, float)):
-            raise TypeError(
-                f"low_level must be of type `int | float`, but got value `{low_level}` of type {type(low_level).__name__}"
-            )
         self.high_level: num_type = high_level
         self.low_level: num_type = low_level
         self._i_up_pin = InputPin(self, 0, "i_up")
@@ -415,7 +373,7 @@ class _3PinGate(CircuitBase):
         super().__init__(position, rotation, identifier, lock_status, label)
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "i_up", cast(property, cls.i_up)
         yield "i_low", cast(property, cls.i_low)
         yield "o", cast(property, cls.o)
@@ -449,8 +407,8 @@ class OrGate(_3PinGate):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -518,8 +476,8 @@ class AndGate(_3PinGate):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -587,8 +545,8 @@ class NorGate(_3PinGate):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -656,8 +614,8 @@ class NandGate(_3PinGate):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -725,8 +683,8 @@ class XorGate(_3PinGate):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -794,8 +752,8 @@ class XnorGate(_3PinGate):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -863,8 +821,8 @@ class ImpGate(_3PinGate):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -932,8 +890,8 @@ class NimpGate(_3PinGate):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -1000,17 +958,9 @@ class _BigElement(CircuitBase):
         high_level: num_type,
         low_level: num_type,
         identifier: str,
-        label: Optional[str],
+        label: str | None,
         lock_status: bool,
     ) -> None:
-        if not isinstance(high_level, (int, float)):
-            raise TypeError(
-                f"high_level must be of type `int | float`, but got value `{high_level}` of type {type(high_level).__name__}"
-            )
-        if not isinstance(low_level, (int, float)):
-            raise TypeError(
-                f"low_level must be of type `int | float`, but got value `{low_level}` of type {type(low_level).__name__}"
-            )
         self.high_level: num_type = high_level
         self.low_level: num_type = low_level
         if identifier is None:
@@ -1036,8 +986,8 @@ class HalfAdder(_BigElement):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -1077,7 +1027,7 @@ class HalfAdder(_BigElement):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "i_up", cast(property, cls.i_up)
         yield "i_low", cast(property, cls.i_low)
         yield "o_up", cast(property, cls.o_up)
@@ -1141,8 +1091,8 @@ class FullAdder(_BigElement):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -1183,7 +1133,7 @@ class FullAdder(_BigElement):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "i_up", cast(property, cls.i_up)
         yield "i_mid", cast(property, cls.i_mid)
         yield "i_low", cast(property, cls.i_low)
@@ -1252,8 +1202,8 @@ class HalfSubtractor(_BigElement):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -1298,7 +1248,7 @@ class HalfSubtractor(_BigElement):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "i_up", cast(property, cls.i_up)
         yield "i_low", cast(property, cls.i_low)
         yield "o_up", cast(property, cls.o_up)
@@ -1362,8 +1312,8 @@ class FullSubtractor(_BigElement):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -1413,7 +1363,7 @@ class FullSubtractor(_BigElement):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "i_up", cast(property, cls.i_up)
         yield "i_mid", cast(property, cls.i_mid)
         yield "i_low", cast(property, cls.i_low)
@@ -1486,8 +1436,8 @@ class Multiplier(_BigElement):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -1531,7 +1481,7 @@ class Multiplier(_BigElement):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "i_up", cast(property, cls.i_up)
         yield "i_upmid", cast(property, cls.i_upmid)
         yield "i_lowmid", cast(property, cls.i_lowmid)
@@ -1618,8 +1568,8 @@ class DFlipflop(_BigElement):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -1659,7 +1609,7 @@ class DFlipflop(_BigElement):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "i_up", cast(property, cls.i_up)
         yield "i_low", cast(property, cls.i_low)
         yield "o_up", cast(property, cls.o_up)
@@ -1722,8 +1672,8 @@ class TFlipflop(_BigElement):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -1763,7 +1713,7 @@ class TFlipflop(_BigElement):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "i_up", cast(property, cls.i_up)
         yield "i_low", cast(property, cls.i_low)
         yield "o_up", cast(property, cls.o_up)
@@ -1826,8 +1776,8 @@ class RealTFlipflop(_BigElement):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -1867,7 +1817,7 @@ class RealTFlipflop(_BigElement):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "i_up", cast(property, cls.i_up)
         yield "i_low", cast(property, cls.i_low)
         yield "o_up", cast(property, cls.o_up)
@@ -1931,8 +1881,8 @@ class JKFlipflop(_BigElement):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -1973,7 +1923,7 @@ class JKFlipflop(_BigElement):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "i_up", cast(property, cls.i_up)
         yield "i_mid", cast(property, cls.i_mid)
         yield "i_low", cast(property, cls.i_low)
@@ -2044,8 +1994,8 @@ class Counter(_BigElement):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -2087,7 +2037,7 @@ class Counter(_BigElement):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "i_up", cast(property, cls.i_up)
         yield "i_low", cast(property, cls.i_low)
         yield "o_up", cast(property, cls.o_up)
@@ -2164,8 +2114,8 @@ class RandomGenerator(_BigElement):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         if identifier is None:
@@ -2207,7 +2157,7 @@ class RandomGenerator(_BigElement):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "i_up", cast(property, cls.i_up)
         yield "i_low", cast(property, cls.i_low)
         yield "o_up", cast(property, cls.o_up)
@@ -2291,22 +2241,10 @@ class EightBitInput(CircuitBase):
         input_num: int,
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
-        if not isinstance(input_num, int):
-            raise TypeError(
-                f"input_num must be of type `int`, but got value `{input_num}` of type {type(input_num).__name__}"
-            )
-        if not isinstance(high_level, (int, float)):
-            raise TypeError(
-                f"high_level must be of type `int | float`, but got value `{high_level}` of type {type(high_level).__name__}"
-            )
-        if not isinstance(low_level, (int, float)):
-            raise TypeError(
-                f"low_level must be of type `int | float`, but got value `{low_level}` of type {type(low_level).__name__}"
-            )
         self.input_num = input_num
         self.high_level: num_type = high_level
         self.low_level: num_type = low_level
@@ -2357,7 +2295,7 @@ class EightBitInput(CircuitBase):
         )
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "i_up", cast(property, cls.i_up)
         yield "i_upmid", cast(property, cls.i_upmid)
         yield "i_lowmid", cast(property, cls.i_lowmid)
@@ -2374,10 +2312,6 @@ class EightBitInput(CircuitBase):
 
     @input_num.setter
     def input_num(self, value: int) -> None:
-        if not isinstance(value, int):
-            raise TypeError(
-                f"input_num must be of type `int`, but got value `{value}` of type {type(value).__name__}"
-            )
         if not (0 <= value <= 0xFF):
             raise ValueError(
                 f"input_num must be between 0 and 8 (inclusive), but got {value}"
@@ -2453,18 +2387,10 @@ class EightBitDisplay(CircuitBase):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 3,
         low_level: num_type = 0,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
-        if not isinstance(high_level, (int, float)):
-            raise TypeError(
-                f"high_level must be of type `int | float`, but got value `{high_level}` of type {type(high_level).__name__}"
-            )
-        if not isinstance(low_level, (int, float)):
-            raise TypeError(
-                f"low_level must be of type `int | float`, but got value `{low_level}` of type {type(low_level).__name__}"
-            )
         self.high_level: num_type = high_level
         self.low_level: num_type = low_level
         self._i_up_pin = InputPin(self, 0, "i_up")
@@ -2500,7 +2426,7 @@ class EightBitDisplay(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "i_up", cast(property, cls.i_up)
         yield "i_upmid", cast(property, cls.i_upmid)
         yield "i_lowmid", cast(property, cls.i_lowmid)
@@ -2587,24 +2513,12 @@ class SchmittTrigger(CircuitBase):
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         high_level: num_type = 5.0,
-        low_level: Optional[num_type] = None,
+        low_level: num_type | None = None,
         inverted: bool = False,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
-        if not isinstance(high_level, (int, float)):
-            raise TypeError(
-                f"high_level must be of type `int | float`, but got value `{high_level}` of type {type(high_level).__name__}"
-            )
-        if low_level is not None and not isinstance(low_level, (int, float)):
-            raise TypeError(
-                f"low_level must be of type `int | float`, but got value `{low_level}` of type {type(low_level).__name__}"
-            )
-        if not isinstance(inverted, bool):
-            raise TypeError(
-                f"inverted must be of type `bool`, but got value `{inverted}` of type {type(inverted).__name__}"
-            )
         self.high_level: num_type = high_level
         self.low_level: num_type = (
             low_level if low_level is not None else high_level * 0.3
@@ -2661,7 +2575,7 @@ class SchmittTrigger(CircuitBase):
         )
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "i", cast(property, cls.i)
         yield "o", cast(property, cls.o)
 

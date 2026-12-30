@@ -1,11 +1,11 @@
 """Utility helpers for working with Physics-Lab-AR save files."""
 
-import uuid
 import json
 import pathlib
+import uuid
 from datetime import datetime
+
 from physicslab import constant
-from physicslab._typing import Optional
 
 
 def id_to_time(id: str) -> datetime:
@@ -21,7 +21,7 @@ def generate_a_new_sav_path() -> pathlib.Path:
     ).with_suffix(".sav")
 
 
-def find_path_of_sav_name(sav_name: str) -> Optional[pathlib.Path]:
+def find_path_of_sav_name(sav_name: str) -> pathlib.Path | None:
     """Search for the ``.sav`` file whose experiment subject matches *sav_name*.
 
     Args:
@@ -30,15 +30,7 @@ def find_path_of_sav_name(sav_name: str) -> Optional[pathlib.Path]:
     Returns:
         The path to the matching save file, or ``None`` if not found.
 
-    Raises:
-        TypeError: If *sav_name* is not a string.
-
     """
-    if not isinstance(sav_name, str):
-        raise TypeError(
-            f"sav_name must be of type `str`, but got value {sav_name} of type {type(sav_name).__name__}"
-        )
-
     for file in constant.QUANTAM_PHYSICS_EXPERIMENT_DIR.glob("*.sav"):
         if not file.is_file():
             continue
@@ -50,7 +42,7 @@ def find_path_of_sav_name(sav_name: str) -> Optional[pathlib.Path]:
                 continue
         if "Summary" not in plsav_dict.keys():
             continue
-        summary_dict: Optional[dict] = plsav_dict["Summary"]
+        summary_dict: dict | None = plsav_dict["Summary"]
         if summary_dict is None:
             continue
         if "Subject" in summary_dict.keys():

@@ -1,10 +1,45 @@
-"""Electromagnetism experiment package for Physics-Lab-AR."""
+"""Public electromagnetism experiment API."""
 
-from .elements import *
-from .experiment import *
+from ._base import (
+    ElectromagnetismBase,
+)
 
-# Do not leak the `elements` submodule name to star importers: `circuit` and
-# `electromagnetism` both provide an `elements` submodule, so a star-imported
-# top-level `elements` would be an ambiguous binding. Access it explicitly as
-# `physicslab.electromagnetism.elements`.
-__all__ = [name for name in dir() if not name.startswith("_") and name != "elements"]
+from ._status_save import (
+    ElectromagnetismStatusSave,
+)
+
+from .elements import (
+    NegativeCharge,
+    PositiveCharge,
+    NegativeTestCharge,
+    PositiveTestCharge,
+    BarMagnet,
+    Compass,
+    UniformMagneticField,
+)
+
+from .experiment import (
+    ElectromagnetismExperiment,
+    crt_electromagnetism_experiment,
+    load_electromagnetism_experiment_by_file_path,
+    load_electromagnetism_experiment_by_sav_name,
+    load_electromagnetism_experiment_from_app,
+)
+
+# Keep public exports explicit; implementation dependencies are not API.
+__all__ = [
+    "BarMagnet",
+    "Compass",
+    "ElectromagnetismBase",
+    "ElectromagnetismExperiment",
+    "ElectromagnetismStatusSave",
+    "NegativeCharge",
+    "NegativeTestCharge",
+    "PositiveCharge",
+    "PositiveTestCharge",
+    "UniformMagneticField",
+    "crt_electromagnetism_experiment",
+    "load_electromagnetism_experiment_by_file_path",
+    "load_electromagnetism_experiment_by_sav_name",
+    "load_electromagnetism_experiment_from_app",
+]

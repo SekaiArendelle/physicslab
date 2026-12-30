@@ -1,36 +1,18 @@
 """Helpers for publishing experiment objects to Physics-Lab-AR."""
 
 import copy
-import json
 import gzip
+import json
 import pathlib
 
 from physicslab import errors, quantum_physics
-from physicslab.enums import Category
-from physicslab.circuit import CircuitExperiment
 from physicslab.celestial import CelestialExperiment
+from physicslab.circuit import CircuitExperiment
 from physicslab.electromagnetism import ElectromagnetismExperiment
-from physicslab._typing import Union, Optional, Tuple, TypeAlias
-from physicslab.web import _request, User
+from physicslab.enums import Category
+from physicslab.web import User, _request
 
-_Experiment: TypeAlias = Union[
-    CircuitExperiment, CelestialExperiment, ElectromagnetismExperiment
-]
-
-
-def _check_type(expe: _Experiment, user: User) -> None:
-    if not isinstance(
-        expe, (CircuitExperiment, CelestialExperiment, ElectromagnetismExperiment)
-    ):
-        raise TypeError(
-            "Parameter `expe` must be of type `CircuitExperiment`, "
-            "`CelestialExperiment` or `ElectromagnetismExperiment`, "
-            f"but got value `{expe}` of type `{type(expe).__name__}`"
-        )
-    if not isinstance(user, User):
-        raise TypeError(
-            f"Parameter `user` must be of type `User`, but got value `{user}` of type `{type(user).__name__}`"
-        )
+type _Experiment = CircuitExperiment | CelestialExperiment | ElectromagnetismExperiment
 
 
 def _get_plar_version() -> int:
@@ -43,18 +25,9 @@ def _get_plar_version() -> int:
 def _submit_experiment(
     expe: _Experiment,
     user: User,
-    category: Optional[Category],
-    image_path: Optional[pathlib.Path],
-) -> Tuple[dict, dict]:
-    _check_type(expe, user)
-    if not isinstance(category, (Category, type(None))):
-        raise TypeError(
-            f"Parameter `category` must be of type `Category` or `None`, but got value `{category}` of type `{type(category).__name__}`"
-        )
-    if not isinstance(image_path, (pathlib.Path, type(None))):
-        raise TypeError(
-            f"Parameter `image_path` must be of type `Path` or `None`, but got value `{image_path}` of type `{type(image_path).__name__}`"
-        )
+    category: Category | None,
+    image_path: pathlib.Path | None,
+) -> tuple[dict, dict]:
     if image_path is not None and (not image_path.exists() or not image_path.is_file()):
         raise FileNotFoundError(f"`{image_path}` not found")
     if not user.is_binded:
@@ -118,6 +91,15 @@ def _submit_experiment(
             f"Physics-Lab-AR's server returned error code {response['Status']}: {response['Message']}",
         )
 
+    # Validate response fields before they are reused in follow-up mutations.
+    if category is not None and not isinstance(response["Data"]["Summary"]["ID"], str):
+        raise TypeError("submission Summary.ID must be a str")
+    if image_path is not None:
+        token = response["Data"]["Token"]
+        for field in ("Policy", "Authorization"):
+            if not isinstance(token[field], str):
+                raise TypeError(f"submission Token.{field} must be a str")
+
     return response, submit_data
 
 
@@ -125,14 +107,9 @@ def upload_experiment(
     expe: _Experiment,
     user: User,
     category: Category,
-    image_path: Optional[pathlib.Path],
+    image_path: pathlib.Path | None,
 ) -> dict:
     """Publish a new experiment."""
-    if not isinstance(category, Category):
-        raise TypeError(
-            f"Parameter `category` must be of type `Category`, but got value `{category}` of type `{type(category).__name__}`"
-        )
-
     summary_id = expe.as_plsav_dict()["Summary"]["ID"]
     if summary_id is not None:
         # TODO This branch is always false
@@ -165,7 +142,7 @@ def upload_experiment(
 def update_experiment(
     expe: _Experiment,
     user: User,
-    image_path: Optional[pathlib.Path] = None,
+    image_path: pathlib.Path | None = None,
 ) -> dict:
     """Update an existing experiment."""
     summary_id = expe.as_plsav_dict()["Summary"]["ID"]

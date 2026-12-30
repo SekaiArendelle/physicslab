@@ -1,21 +1,25 @@
 """Convenient iterators for traversing Physics-Lab-AR community data."""
 
 import time
+from collections.abc import Callable, Iterator
+from typing import Any, Literal
 
 import urllib3
 
 from physicslab import errors
-from physicslab._typing import Any, Callable, Dict, Iterator, List, Optional, num_type
+from physicslab._typing import num_type
 from physicslab.enums import Category, GetUserMode, Tag
 
 from . import _request
 from ._threadpool import ThreadPool, _Task
-from .api import User, get_avatar
+from .api import AvatarCategory, AvatarSize, RelationKind, User, get_avatar
 
 _DEFAULT_MAX_WORKERS: int = 4
 
 
-def _run_task(max_retry: Optional[int], func: Callable, *args, **kwargs):
+def _run_task[**P, T](
+    max_retry: int | None, func: Callable[P, T], *args: P.args, **kwargs: P.kwargs
+) -> T:
     """Run an iterator read with bounded exponential backoff on transient failures.
 
     ``max_retry`` counts retries after the initial call; ``None`` is unlimited.
@@ -23,7 +27,7 @@ def _run_task(max_retry: Optional[int], func: Callable, *args, **kwargs):
     errors propagate immediately. Transport helpers themselves never retry.
 
     """
-    assert (max_retry is None or max_retry >= 0) and callable(func)
+    assert max_retry is None or max_retry >= 0
     retries = 0
     while True:
         try:
@@ -64,7 +68,7 @@ class NotificationsIter:
         user: User,
         category_id: int,
         start_skip: int = 0,
-        max_retry: Optional[int] = 0,
+        max_retry: int | None = 0,
         max_workers: int = _DEFAULT_MAX_WORKERS,
     ) -> None:
         """Initialize a notifications iterator.
@@ -80,29 +84,9 @@ class NotificationsIter:
             max_workers: Maximum worker thread count.
 
         """
-        if not isinstance(user, User):
-            raise TypeError(
-                f"Parameter `user` must be of type `User`, but got value `{user}` of type `{type(user).__name__}`"
-            )
-        if not isinstance(category_id, int):
-            raise TypeError(
-                f"Parameter `category_id` must be of type `int`, but got value `{category_id}` of type `{type(category_id).__name__}`"
-            )
-        if not isinstance(start_skip, int):
-            raise TypeError(
-                f"Parameter `start_skip` must be of type `int`, but got value `{start_skip}` of type `{type(start_skip).__name__}`"
-            )
-        if not isinstance(max_retry, (int, type(None))):
-            raise TypeError(
-                f"Parameter `max_retry` must be of type `int` or `None`, but got value `{max_retry}` of type `{type(max_retry).__name__}`"
-            )
-        if not isinstance(max_workers, int):
-            raise TypeError(
-                f"Parameter `max_workers` must be of type `int`, but got value `{max_workers}` of type `{type(max_workers).__name__}`"
-            )
         if (
             category_id not in range(6)
-            or not isinstance(max_retry, type(None))
+            or max_retry is not None
             and max_retry < 0
             or start_skip < 0
             or max_workers <= 0
@@ -115,8 +99,8 @@ class NotificationsIter:
         self.max_retry = max_retry
         self.max_workers = max_workers
 
-    def __iter__(self) -> Iterator[Dict[str, Any]]:
-        tasks: List[_Task] = []
+    def __iter__(self) -> Iterator[dict[str, Any]]:
+        tasks: list[_Task] = []
         with ThreadPool(max_workers=self.max_workers) as executor:
             try:
                 while True:
@@ -153,14 +137,14 @@ class ExperimentsIter:
         user: User,
         category: Category,
         start_skip: int = 0,
-        from_skip: Optional[str] = None,
-        tags: Optional[List[Tag]] = None,
-        exclude_tags: Optional[List[Tag]] = None,
-        languages: Optional[List[str]] = None,
-        user_id: Optional[str] = None,
-        max_retry: Optional[int] = 0,
+        from_skip: str | None = None,
+        tags: list[Tag] | None = None,
+        exclude_tags: list[Tag] | None = None,
+        languages: list[str] | None = None,
+        user_id: str | None = None,
+        max_retry: int | None = 0,
         max_workers: int = _DEFAULT_MAX_WORKERS,
-        exclude_languages: Optional[List[str]] = None,
+        exclude_languages: list[str] | None = None,
     ) -> None:
         """Initialize an experiments iterator.
 
@@ -175,69 +159,6 @@ class ExperimentsIter:
             max_workers: Maximum worker thread count.
 
         """
-        if not isinstance(category, Category):
-            raise TypeError(
-                f"Parameter `category` must be of type `Category`, but got value `{category}` of type `{type(category).__name__}`"
-            )
-        if not isinstance(user, User):
-            raise TypeError(
-                f"Parameter `user` must be of type `User`, but got value `{user}` of type `{type(user).__name__}`"
-            )
-        if not isinstance(tags, (list, type(None))):
-            raise TypeError(
-                f"Parameter `tags` must be of type `Optional[list[Tag]]`, but got value `{tags}` of type `{type(tags).__name__}`"
-            )
-        if tags is not None and not all(isinstance(tag, Tag) for tag in tags):
-            raise TypeError(
-                f"Parameter `tags` must be of type `Optional[list[Tag]]`, but got value `{tags}` of type `{type(tags).__name__}`"
-            )
-        if not isinstance(exclude_tags, (list, type(None))):
-            raise TypeError(
-                f"Parameter `exclude_tags` must be of type `Optional[list[Tag]]`, but got value `{exclude_tags}` of type `{type(exclude_tags).__name__}`"
-            )
-        if exclude_tags is not None and not all(
-            isinstance(tag, Tag) for tag in exclude_tags
-        ):
-            raise TypeError(
-                f"Parameter `exclude_tags` must be of type `Optional[list[Tag]]`, but got value `{exclude_tags}` of type `{type(exclude_tags).__name__}`"
-            )
-        if not isinstance(languages, (list, type(None))):
-            raise TypeError(
-                f"Parameter `languages` must be of type `Optional[list[str]]`, but got value `{languages}` of type `{type(languages).__name__}`"
-            )
-        if languages is not None and not all(
-            isinstance(language, str) for language in languages
-        ):
-            raise TypeError(
-                f"Parameter `languages` must be of type `Optional[list[str]]`, but got value `{languages}` of type `{type(languages).__name__}`"
-            )
-        if not isinstance(user_id, (str, type(None))):
-            raise TypeError(
-                f"Parameter `user_id` must be of type `Optional[str]`, but got value `{user_id}` of type `{type(user_id).__name__}`"
-            )
-        if not isinstance(max_retry, (int, type(None))):
-            raise TypeError(
-                f"Parameter `max_retry` must be of type `Optional[int]`, but got value `{max_retry}` of type `{type(max_retry).__name__}`"
-            )
-        if not isinstance(start_skip, int):
-            raise TypeError(
-                f"Parameter `start_skip` must be of type `int`, but got value `{start_skip}` of type `{type(start_skip).__name__}`"
-            )
-        if not isinstance(from_skip, (str, type(None))):
-            raise TypeError(
-                f"Parameter `from_skip` must be of type `Optional[str]`, but got value `{from_skip}` of type `{type(from_skip).__name__}`"
-            )
-        if not isinstance(max_workers, int):
-            raise TypeError(
-                f"Parameter `max_workers` must be of type `int`, but got value `{max_workers}` of type `{type(max_workers).__name__}`"
-            )
-        if not isinstance(exclude_languages, type(None)) and (
-            not isinstance(exclude_languages, list)
-            or not all(isinstance(tag, str) for tag in exclude_languages)
-        ):
-            raise TypeError(
-                f"Parameter `exclude_languages` must be of type `Optional[List[str]]`, but got value `{exclude_languages}` of type `{type(exclude_languages).__name__}`"
-            )
         if start_skip < 0 or max_workers <= 0:
             raise ValueError
 
@@ -253,7 +174,7 @@ class ExperimentsIter:
         self.max_workers = max_workers
         self.exclude_languages = exclude_languages
 
-    def __iter__(self) -> Iterator[Dict[str, Any]]:
+    def __iter__(self) -> Iterator[dict[str, Any]]:
         while True:
             msgs = _run_task(
                 self.max_retry,
@@ -289,10 +210,10 @@ class BannedMsgIter:
         self,
         user: User,
         start_skip: int = 0,
-        start_time: Optional[num_type] = None,
-        end_time: Optional[num_type] = None,
-        user_id: Optional[str] = None,
-        max_retry: Optional[int] = 0,
+        start_time: num_type | None = None,
+        end_time: num_type | None = None,
+        user_id: str | None = None,
+        max_retry: int | None = 0,
         get_banned_template: bool = False,
         max_workers: int = _DEFAULT_MAX_WORKERS,
     ) -> None:
@@ -309,38 +230,6 @@ class BannedMsgIter:
             max_workers: Maximum worker thread count.
 
         """
-        if not isinstance(user, User):
-            raise TypeError(
-                f"Parameter `user` must be of type `User`, but got value `{user}` of type `{type(user).__name__}`"
-            )
-        if not isinstance(start_skip, int):
-            raise TypeError(
-                f"Parameter `start_skip` must be of type `int`, but got value `{start_skip}` of type `{type(start_skip).__name__}`"
-            )
-        if not isinstance(start_time, (int, float, type(None))):
-            raise TypeError(
-                f"Parameter `start_time` must be of type `Optional[num_type]`, but got value `{start_time}` of type `{type(start_time).__name__}`"
-            )
-        if not isinstance(end_time, (int, float, type(None))):
-            raise TypeError(
-                f"Parameter `end_time` must be of type `Optional[num_type]`, but got value `{end_time}` of type `{type(end_time).__name__}`"
-            )
-        if not isinstance(user_id, (str, type(None))):
-            raise TypeError(
-                f"Parameter `user_id` must be of type `Optional[str]`, but got value `{user_id}` of type `{type(user_id).__name__}`"
-            )
-        if not isinstance(max_retry, (int, type(None))):
-            raise TypeError(
-                f"Parameter `max_retry` must be of type `Optional[int]`, but got value `{max_retry}` of type `{type(max_retry).__name__}`"
-            )
-        if not isinstance(get_banned_template, bool):
-            raise TypeError(
-                f"Parameter `get_banned_template` must be of type `bool`, but got value `{get_banned_template}` of type `{type(get_banned_template).__name__}`"
-            )
-        if not isinstance(max_workers, int):
-            raise TypeError(
-                f"Parameter `max_workers` must be of type `int`, but got value `{max_workers}` of type `{type(max_workers).__name__}`"
-            )
         if max_workers <= 0:
             raise ValueError("Parameter `max_workers` must be greater than 0")
 
@@ -371,7 +260,7 @@ class BannedMsgIter:
         self.max_retry = max_retry
         self.max_workers = max_workers
 
-    def __iter__(self) -> Iterator[Dict[str, Any]]:
+    def __iter__(self) -> Iterator[dict[str, Any]]:
         for msg in NotificationsIter(
             self.user,
             category_id=5,
@@ -404,8 +293,8 @@ class CommentsIter:
         user: User,
         content_id: str,
         category: str = "User",
-        start_time: int = 0,
-        max_retry: Optional[int] = 0,
+        start_time: num_type = 0,
+        max_retry: int | None = 0,
     ) -> None:
         """Initialize a comments iterator.
 
@@ -417,26 +306,6 @@ class CommentsIter:
             max_retry: Retry count for transient request failures.
 
         """
-        if not isinstance(user, User):
-            raise TypeError(
-                f"Parameter `user` must be of type `User`, but got value `{user}` of type `{type(user).__name__}`"
-            )
-        if not isinstance(content_id, str):
-            raise TypeError(
-                f"Parameter `content_id` must be of type `str`, but got value `{content_id}` of type `{type(content_id).__name__}`"
-            )
-        if not isinstance(category, str):
-            raise TypeError(
-                f"Parameter `category` must be of type `str`, but got value `{category}` of type `{type(category).__name__}`"
-            )
-        if not isinstance(start_time, (int, float)):
-            raise TypeError(
-                f"Parameter `start_time` must be of type `int | float`, but got value `{start_time}` of type `{type(start_time).__name__}`"
-            )
-        if not isinstance(max_retry, (int, type(None))):
-            raise TypeError(
-                f"Parameter `max_retry` must be of type `Optional[int]`, but got value `{max_retry}` of type `{type(max_retry).__name__}`"
-            )
         if category not in ("User", "Experiment", "Discussion"):
             raise ValueError(
                 "Parameter `category` must be one of 'User', 'Experiment' or 'Discussion'"
@@ -450,7 +319,7 @@ class CommentsIter:
         self.start_time = int(start_time * 1000)
         self.max_retry = max_retry
 
-    def __iter__(self) -> Iterator[Dict[str, Any]]:
+    def __iter__(self) -> Iterator[dict[str, Any]]:
         TAKE_AMOUNT: int = 20
         while True:
             comments = _run_task(
@@ -477,8 +346,8 @@ class WarnedMsgIter:
         user: User,
         user_id: str,
         start_time: num_type,
-        end_time: Optional[num_type] = None,
-        maybe_warned_message_callback: Optional[Callable] = None,
+        end_time: num_type | None = None,
+        maybe_warned_message_callback: Callable | None = None,
     ) -> None:
         """Initialize a warning-message iterator.
 
@@ -490,28 +359,6 @@ class WarnedMsgIter:
             maybe_warned_message_callback: Callback for possible warning messages.
 
         """
-        if not isinstance(user, User):
-            raise TypeError(
-                f"Parameter `user` must be of type `User`, but got value `{user}` of type `{type(user).__name__}`"
-            )
-        if not isinstance(user_id, str):
-            raise TypeError(
-                f"Parameter `user_id` must be of type `str`, but got value `{user_id}` of type `{type(user_id).__name__}`"
-            )
-        if not isinstance(start_time, (int, float)):
-            raise TypeError(
-                f"Parameter `start_time` must be of type `float`, but got value `{start_time}` of type `{type(start_time).__name__}`"
-            )
-        if not isinstance(end_time, (int, float, type(None))):
-            raise TypeError(
-                f"Parameter `end_time` must be of type `Optional[int | float]`, but got value `{end_time}` of type `{type(end_time).__name__}`"
-            )
-        if maybe_warned_message_callback is not None and not callable(
-            maybe_warned_message_callback
-        ):
-            raise TypeError(
-                f"Parameter `maybe_warned_message_callback` must be of type `Optional[Callable]`, but got value `{maybe_warned_message_callback}` of type `{type(maybe_warned_message_callback).__name__}`"
-            )
         if not user.is_binded:
             raise PermissionError("anonymous user cannot use this iter")
 
@@ -524,7 +371,7 @@ class WarnedMsgIter:
         self.end_time = end_time
         self.maybe_warned_message_callback = maybe_warned_message_callback
 
-    def __iter__(self) -> Iterator[Dict[str, Any]]:
+    def __iter__(self) -> Iterator[dict[str, Any]]:
         for comment in CommentsIter(
             self.user, content_id=self.user_id, category="User"
         ):
@@ -556,9 +403,9 @@ class RelationsIter:
         self,
         user: User,
         user_id: str,
-        display_type: str = "Follower",
-        max_retry: Optional[int] = 0,
-        amount: Optional[int] = None,
+        display_type: RelationKind = "Follower",
+        max_retry: int | None = 0,
+        amount: int | None = None,
         query: str = "",
         max_workers: int = _DEFAULT_MAX_WORKERS,
     ) -> None:
@@ -573,60 +420,35 @@ class RelationsIter:
             max_workers: Maximum worker thread count.
 
         """
-        if not isinstance(user, User):
-            raise TypeError(
-                f"Parameter `user` must be of type `User`, but got value `{user}` of type `{type(user).__name__}`"
-            )
-        if not isinstance(user_id, str):
-            raise TypeError(
-                f"Parameter `user_id` must be of type `str`, but got value `{user_id}` of type `{type(user_id).__name__}`"
-            )
-        if not isinstance(display_type, str):
-            raise TypeError(
-                f"Parameter `display_type` must be of type `str`, but got value `{display_type}` of type `{type(display_type).__name__}`"
-            )
-        if not isinstance(max_retry, (int, type(None))):
-            raise TypeError(
-                f"Parameter `max_retry` must be of type `Optional[int]`, but got value `{max_retry}` of type `{type(max_retry).__name__}`"
-            )
-        if not isinstance(amount, (int, type(None))):
-            raise TypeError(
-                f"Parameter `amount` must be of type `Optional[int]`, but got value `{amount}` of type `{type(amount).__name__}`"
-            )
         if display_type not in ("Follower", "Following"):
             raise ValueError(
                 f"Parameter `display_type` must be one of ['Follower', 'Following'], but got value `{display_type} of type '{display_type}'"
-            )
-        if not isinstance(max_workers, int):
-            raise TypeError(
-                f"Parameter `max_workers` must be of type `int`, but got value `{max_workers}` of type `{type(max_workers).__name__}`"
             )
         if max_retry is not None and max_retry < 0 or max_workers <= 0:
             raise ValueError
 
         self.user = user
         self.user_id = user_id
-        self.display_type = display_type
+        self.display_type: RelationKind = display_type
         self.max_retry = max_retry
         self.query = query
         if amount is None:
-            if self.display_type == "Follower":
-                self.amount = self.user.get_user(self.user_id, GetUserMode.by_id)[
-                    "Data"
-                ]["Statistic"]["FollowerCount"]
-            elif self.display_type == "Following":
-                self.amount = self.user.get_user(self.user_id, GetUserMode.by_id)[
-                    "Data"
-                ]["Statistic"]["FollowingCount"]
-            else:
-                errors.unreachable()
+            match self.display_type:
+                case "Follower":
+                    self.amount = self.user.get_user(self.user_id, GetUserMode.by_id)[
+                        "Data"
+                    ]["Statistic"]["FollowerCount"]
+                case "Following":
+                    self.amount = self.user.get_user(self.user_id, GetUserMode.by_id)[
+                        "Data"
+                    ]["Statistic"]["FollowingCount"]
         else:
             self.amount = amount
         self.max_workers = max_workers
 
-    def __iter__(self) -> Iterator[Dict[str, Any]]:
+    def __iter__(self) -> Iterator[dict[str, Any]]:
         with ThreadPool(max_workers=self.max_workers) as executor:
-            tasks: List[_Task] = [
+            tasks: list[_Task] = [
                 executor.submit(
                     _run_task,
                     self.max_retry,
@@ -654,10 +476,10 @@ class AvatarsIter:
         /,
         *,
         target_id: str,
-        category: str,
-        size_category: str = "full",
-        max_retry: Optional[int] = 0,
-        max_img_index: Optional[int] = None,
+        category: Literal["User", "Experiment", "Discussion"],
+        size_category: AvatarSize = "full",
+        max_retry: int | None = 0,
+        max_img_index: int | None = None,
         max_workers: int = _DEFAULT_MAX_WORKERS,
     ) -> None:
         """Initialize an avatar iterator.
@@ -672,34 +494,6 @@ class AvatarsIter:
             max_workers: Maximum worker thread count.
 
         """
-        if not isinstance(target_id, str):
-            raise TypeError(
-                f"Parameter `target_id` must be of type `str`, but got value `{target_id}` of type `{type(target_id).__name__}`"
-            )
-        if not isinstance(category, str):
-            raise TypeError(
-                f"Parameter `category` must be of type `str`, but got value `{category}` of type `{type(category).__name__}`"
-            )
-        if not isinstance(size_category, str):
-            raise TypeError(
-                f"Parameter `size_category` must be of type `str`, but got value `{size_category}` of type `{type(size_category).__name__}`"
-            )
-        if not isinstance(user, User):
-            raise TypeError(
-                f"Parameter `user` must be of type `User`, but got value `{user}` of type `{type(user).__name__}`"
-            )
-        if not isinstance(max_retry, (int, type(None))):
-            raise TypeError(
-                f"Parameter `max_retry` must be of type `Optional[int]`, but got value `{max_retry}` of type `{type(max_retry).__name__}`"
-            )
-        if not isinstance(max_img_index, (int, type(None))):
-            raise TypeError(
-                f"Parameter `max_img_index` must be of type `Optional[int]`, but got value `{max_img_index}` of type `{type(max_img_index).__name__}`"
-            )
-        if not isinstance(max_workers, int):
-            raise TypeError(
-                f"Parameter `max_workers` must be of type `int`, but got value `{max_workers}` of type `{type(max_workers).__name__}`"
-            )
         if (
             category not in ("User", "Experiment", "Discussion")
             or size_category not in ("small.round", "thumbnail", "full")
@@ -710,28 +504,24 @@ class AvatarsIter:
             raise ValueError
 
         if max_img_index is None:
-            if category == "User":
-                self.max_img_index = user.get_user(target_id, GetUserMode.by_id)[
-                    "Data"
-                ]["User"]["Avatar"]
-                category = "users"
-            elif category == "Experiment":
-                self.max_img_index = user.get_summary(target_id, Category.Experiment)[
-                    "Data"
-                ]["Image"]
-                category = "experiments"
-            elif category == "Discussion":
-                self.max_img_index = user.get_summary(target_id, Category.Discussion)[
-                    "Data"
-                ]["Image"]
-                category = "experiments"
-            else:
-                errors.unreachable()
+            match category:
+                case "User":
+                    self.max_img_index = user.get_user(target_id, GetUserMode.by_id)[
+                        "Data"
+                    ]["User"]["Avatar"]
+                case "Experiment":
+                    self.max_img_index = user.get_summary(
+                        target_id, Category.Experiment
+                    )["Data"]["Image"]
+                case "Discussion":
+                    self.max_img_index = user.get_summary(
+                        target_id, Category.Discussion
+                    )["Data"]["Image"]
         else:
             self.max_img_index = max_img_index
 
         self.target_id = target_id
-        self.category = category
+        self.category: AvatarCategory = "users" if category == "User" else "experiments"
         self.size_category = size_category
         self.user = user
         self.max_retry = max_retry
@@ -739,7 +529,7 @@ class AvatarsIter:
 
     def __iter__(self) -> Iterator[bytes]:
         with ThreadPool(max_workers=self.max_workers) as executor:
-            tasks: List[_Task] = [
+            tasks: list[_Task] = [
                 executor.submit(
                     _run_task,
                     self.max_retry,

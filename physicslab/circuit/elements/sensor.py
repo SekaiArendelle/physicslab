@@ -1,18 +1,13 @@
 """Sensor and MEMS-based circuit element classes."""
 
 import uuid
+from collections.abc import Generator
+from typing import cast, final
+
 from physicslab import coordinate_system
+from physicslab._typing import CircuitElementData, num_type
+
 from ..base import CircuitBase, Pin
-from physicslab._typing import (
-    Optional,
-    num_type,
-    CircuitElementData,
-    final,
-    Iterator,
-    Generator,
-    Tuple,
-    cast,
-)
 
 
 class _MemsBase(CircuitBase):
@@ -34,7 +29,7 @@ class _MemsBase(CircuitBase):
         response_factor: num_type,
         identifier: str,
         lock_status: bool,
-        label: Optional[str],
+        label: str | None,
     ) -> None:
         self.ranges = ranges
         self.shifting = shifting
@@ -64,7 +59,7 @@ class _MemsBase(CircuitBase):
         return 3
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "x", cast(property, cls.x)
         yield "y", cast(property, cls.y)
         yield "z", cast(property, cls.z)
@@ -91,10 +86,6 @@ class _MemsBase(CircuitBase):
 
     @ranges.setter
     def ranges(self, value: num_type) -> None:
-        if not isinstance(value, (int, float)):
-            raise TypeError(
-                f"ranges must be of type `int | float`, but got value {value} of type `{type(value).__name__}`"
-            )
         self.__ranges = value
 
     @property
@@ -104,10 +95,6 @@ class _MemsBase(CircuitBase):
 
     @shifting.setter
     def shifting(self, value: num_type) -> None:
-        if not isinstance(value, (int, float)):
-            raise TypeError(
-                f"shifting must be of type `int | float`, but got value {value} of type `{type(value).__name__}`"
-            )
         self.__shifting = value
 
     @property
@@ -117,10 +104,6 @@ class _MemsBase(CircuitBase):
 
     @response_factor.setter
     def response_factor(self, value: num_type) -> None:
-        if not isinstance(value, (int, float)):
-            raise TypeError(
-                f"response_factor must be of type `int | float`, but got value {value} of type `{type(value).__name__}`"
-            )
         self.__response_factor = value
 
 
@@ -134,9 +117,9 @@ class Accelerometer(_MemsBase):
         ranges: num_type = 2,
         shifting: num_type = 0.75,
         response_factor: num_type = 0.2290000021457672,
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         # this class is deprecated
         if identifier is None:
@@ -210,9 +193,9 @@ class AnalogJoystick(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         # build fields first, then call base init
         self._x1_pin = Pin(self, 0, "x1")
@@ -265,7 +248,7 @@ class AnalogJoystick(CircuitBase):
         return "模拟摇杆"
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "x1", cast(property, cls.x1)
         yield "x2", cast(property, cls.x2)
         yield "x3", cast(property, cls.x3)
@@ -314,9 +297,9 @@ class AttitudeSensor(_MemsBase):
         ranges: num_type = 180,
         shifting: num_type = 2.5,
         response_factor: num_type = 0.0125,
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         # this class is deprecated
         if identifier is None:
@@ -386,9 +369,9 @@ class GravitySensor(_MemsBase):
         ranges: num_type = 2,
         shifting: num_type = 0.75,
         response_factor: num_type = 0.229,
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         # this class is deprecated
         if identifier is None:
@@ -458,9 +441,9 @@ class Gyroscope(_MemsBase):
         ranges: num_type = 150,
         shifting: num_type = 2.5,
         response_factor: num_type = 0.0125,
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         # this class is deprecated
         if identifier is None:
@@ -530,9 +513,9 @@ class LinearAccelerometer(_MemsBase):
         ranges: num_type = 2,
         shifting: num_type = 0.75,
         response_factor: num_type = 0.229,
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         # this class is deprecated
         if identifier is None:
@@ -602,9 +585,9 @@ class MagneticFieldSensor(_MemsBase):
         ranges: num_type = 0.04,
         shifting: num_type = 3.2,
         response_factor: num_type = 80,
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         # this class is deprecated
         if identifier is None:
@@ -674,9 +657,9 @@ class Photodiode(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         self._red_pin = Pin(self, 0, "red")
         self._black_pin = Pin(self, 1, "black")
@@ -714,7 +697,7 @@ class Photodiode(CircuitBase):
         return 2
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -756,9 +739,9 @@ class Photoresistor(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         self._red_pin = Pin(self, 0, "red")
         self._black_pin = Pin(self, 1, "black")
@@ -796,7 +779,7 @@ class Photoresistor(CircuitBase):
         return 2
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -837,9 +820,9 @@ class ProximitySensor(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         self._o_pin = Pin(self, 0, "o")
         if identifier is None:
@@ -891,7 +874,7 @@ class ProximitySensor(CircuitBase):
         return "临近传感器"
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "o", cast(property, cls.o)
 
     @property

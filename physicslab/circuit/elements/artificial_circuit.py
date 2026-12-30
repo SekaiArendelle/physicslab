@@ -1,18 +1,13 @@
 """Provide artificial circuit related functionality."""
 
 import uuid
+from collections.abc import Generator
+from typing import cast, final
+
 from physicslab import coordinate_system
+from physicslab._typing import CircuitElementData, num_type
+
 from ..base import CircuitBase, Pin
-from physicslab._typing import (
-    Optional,
-    num_type,
-    CircuitElementData,
-    final,
-    Tuple,
-    Iterator,
-    Generator,
-    cast,
-)
 
 
 class NE555(CircuitBase):
@@ -31,8 +26,8 @@ class NE555(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._vcc_pin = Pin(self, 0, "vcc")
@@ -73,7 +68,7 @@ class NE555(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "vcc", cast(property, cls.vcc)
         yield "dis", cast(property, cls.dis)
         yield "thr", cast(property, cls.thr)
@@ -162,8 +157,8 @@ class BasicCapacitor(CircuitBase):
         capacitance: num_type = 1e-06,
         internal_resistance: num_type = 5,
         is_ideal: bool = False,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         """Initialize a capacitor element.
@@ -175,22 +170,6 @@ class BasicCapacitor(CircuitBase):
             internal_resistance: Internal resistance in ohms (Ohm).
 
         """
-        if not isinstance(peak_voltage, (int, float)):
-            raise TypeError(
-                f"peak_voltage must be of type `int | float`, but got value `{peak_voltage}` of type {type(peak_voltage).__name__}"
-            )
-        if not isinstance(capacitance, (int, float)):
-            raise TypeError(
-                f"capacitance must be of type `int | float`, but got value `{capacitance}` of type {type(capacitance).__name__}"
-            )
-        if not isinstance(internal_resistance, (int, float)):
-            raise TypeError(
-                f"internal_resistance must be of type `int | float`, but got value `{internal_resistance}` of type {type(internal_resistance).__name__}"
-            )
-        if not isinstance(is_ideal, bool):
-            raise TypeError(
-                f"is_ideal must be of type `bool`, but got value `{is_ideal}` of type {type(is_ideal).__name__}"
-            )
 
         self.peak_voltage: num_type = peak_voltage
         self.capacitance: num_type = capacitance
@@ -226,7 +205,7 @@ class BasicCapacitor(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -283,8 +262,8 @@ class BasicInductor(CircuitBase):
         inductance: num_type = 0.05,
         internal_resistance: num_type = 1,
         is_ideal: bool = False,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         """Initialize an inductor element.
@@ -296,22 +275,6 @@ class BasicInductor(CircuitBase):
             is_ideal: Whether to use ideal mode.
 
         """
-        if not isinstance(rated_current, (int, float)):
-            raise TypeError(
-                f"rated_current must be of type `int | float`, but got value `{rated_current}` of type {type(rated_current).__name__}"
-            )
-        if not isinstance(inductance, (int, float)):
-            raise TypeError(
-                f"inductance must be of type `int | float`, but got value `{inductance}` of type {type(inductance).__name__}"
-            )
-        if not isinstance(internal_resistance, (int, float)):
-            raise TypeError(
-                f"internal_resistance must be of type `int | float`, but got value `{internal_resistance}` of type {type(internal_resistance).__name__}"
-            )
-        if not isinstance(is_ideal, bool):
-            raise TypeError(
-                f"is_ideal must be of type `bool`, but got value `{is_ideal}` of type {type(is_ideal).__name__}"
-            )
 
         self.rated_current: num_type = rated_current
         self.inductance: num_type = inductance
@@ -347,7 +310,7 @@ class BasicInductor(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -396,8 +359,8 @@ class BasicDiode(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._red_pin = Pin(self, 0, "red")
@@ -429,7 +392,7 @@ class BasicDiode(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -474,8 +437,8 @@ class LightEmittingDiode(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._red_pin = Pin(self, 0, "red")
@@ -508,7 +471,7 @@ class LightEmittingDiode(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -552,8 +515,8 @@ class GroundComponent(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._i_pin = Pin(self, 0, "i")
@@ -578,7 +541,7 @@ class GroundComponent(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "i", cast(property, cls.i)
 
     def to_constructor_str(self) -> str:
@@ -619,8 +582,8 @@ class Transformer(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._l_up_pin = Pin(self, 0, "l_up")
@@ -661,7 +624,7 @@ class Transformer(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "l_up", cast(property, cls.l_up)
         yield "r_up", cast(property, cls.r_up)
         yield "l_low", cast(property, cls.l_low)
@@ -721,8 +684,8 @@ class TappedTransformer(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._l_up_pin = Pin(self, 0, "l_up")
@@ -763,7 +726,7 @@ class TappedTransformer(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "l_up", cast(property, cls.l_up)
         yield "r_up", cast(property, cls.r_up)
         yield "l_low", cast(property, cls.l_low)
@@ -828,8 +791,8 @@ class MutualInductor(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._l_up_pin = Pin(self, 0, "l_up")
@@ -869,7 +832,7 @@ class MutualInductor(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "l_up", cast(property, cls.l_up)
         yield "r_up", cast(property, cls.r_up)
         yield "l_low", cast(property, cls.l_low)
@@ -928,8 +891,8 @@ class Rectifier(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._l_up_pin = Pin(self, 0, "l_up")
@@ -961,7 +924,7 @@ class Rectifier(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "l_up", cast(property, cls.l_up)
         yield "r_up", cast(property, cls.r_up)
         yield "l_low", cast(property, cls.l_low)
@@ -1025,23 +988,10 @@ class Transistor(CircuitBase):
         is_PNP: bool = True,
         gain: num_type = 100,
         max_power: num_type = 1000,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
-        if not isinstance(is_PNP, bool):
-            raise TypeError(
-                f"is_PNP must be of type `bool`, but got value `{is_PNP}` of type `{type(is_PNP).__name__}`"
-            )
-        if not isinstance(gain, (int, float)):
-            raise TypeError(
-                f"gain must be of type `int | float`, but got value `{gain}` of type `{type(gain).__name__}`"
-            )
-        if not isinstance(max_power, (int, float)):
-            raise TypeError(
-                f"max_power must be of type `int | float`, but got value `{max_power}` of type `{type(max_power).__name__}`"
-            )
-
         self.is_PNP: bool = is_PNP
         self.gain: num_type = gain
         self.max_power: num_type = max_power
@@ -1075,7 +1025,7 @@ class Transistor(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "b", cast(property, cls.b)
         yield "c", cast(property, cls.c)
         yield "e", cast(property, cls.e)
@@ -1130,8 +1080,8 @@ class Comparator(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._o_pin = Pin(self, 0, "o")
@@ -1158,7 +1108,7 @@ class Comparator(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "o", cast(property, cls.o)
         yield "i_up", cast(property, cls.i_up)
         yield "i_low", cast(property, cls.i_low)
@@ -1216,8 +1166,8 @@ class OperationalAmplifier(CircuitBase):
         gain: num_type = 10_000_000,
         max_voltage: num_type = 1000,
         min_voltage: num_type = -1000,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         """Initialize an operational amplifier element.
@@ -1228,18 +1178,6 @@ class OperationalAmplifier(CircuitBase):
             min_voltage: Minimum output voltage.
 
         """
-        if not isinstance(gain, (int, float)):
-            raise TypeError(
-                f"gain must be of type `int | float`, but got value `{gain}` of type `{type(gain).__name__}`"
-            )
-        if not isinstance(max_voltage, (int, float)):
-            raise TypeError(
-                f"max_voltage must be of type `int | float`, but got value `{max_voltage}` of type `{type(max_voltage).__name__}`"
-            )
-        if not isinstance(min_voltage, (int, float)):
-            raise TypeError(
-                f"min_voltage must be of type `int | float`, but got value `{min_voltage}` of type `{type(min_voltage).__name__}`"
-            )
         if min_voltage >= max_voltage:
             raise ValueError("min_voltage must less than max_voltage")
 
@@ -1282,7 +1220,7 @@ class OperationalAmplifier(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "i_neg", cast(property, cls.i_neg)
         yield "i_pos", cast(property, cls.i_pos)
         yield "o", cast(property, cls.o)
@@ -1343,27 +1281,10 @@ class RelayComponent(CircuitBase):
         rated_current: num_type = 10,
         coil_inductance: num_type = 0.2,
         coil_resistance: num_type = 20,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
-        if not isinstance(pull_in_current, (int, float)):
-            raise TypeError(
-                f"pull_in_current must be of type `int | float`, but got value `{self.pull_in_current}` of type `{type(self.pull_in_current).__name__}`"
-            )
-        if not isinstance(rated_current, (int, float)):
-            raise TypeError(
-                f"rated_current must be of type `int | float`, but got value `{self.rated_current}` of type `{type(self.rated_current).__name__}`"
-            )
-        if not isinstance(coil_inductance, (int, float)):
-            raise TypeError(
-                f"coil_inductance must be of type `int | flaot`, but got value `{self.coil_inductance}` of type `{type(self.coil_inductance).__name__}`"
-            )
-        if not isinstance(coil_resistance, (int, float)):
-            raise TypeError(
-                f"coil_resistance must be of type `int | flaot`, but got value `{self.coil_resistance}` of type `{type(self.coil_resistance).__name__}`"
-            )
-
         self.pull_in_current: num_type = pull_in_current
         self.rated_current: num_type = rated_current
         self.coil_inductance: num_type = coil_inductance
@@ -1402,7 +1323,7 @@ class RelayComponent(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "l_up", cast(property, cls.l_up)
         yield "l_low", cast(property, cls.l_low)
         yield "mid", cast(property, cls.mid)
@@ -1473,23 +1394,10 @@ class N_MOSFET(CircuitBase):
         beta: num_type = 0.027,
         threshold: num_type = 1.5,
         max_power: num_type = 1000,
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
-        if not isinstance(beta, (int, float)):
-            raise TypeError(
-                f"beta must be of type `int | float`, but got value `{self.beta}` of type {type(self.beta).__name__}"
-            )
-        if not isinstance(threshold, (int, float)):
-            raise TypeError(
-                f"threshold must be of type `int | float`, but got value `{self.threshold}` of type {type(self.threshold).__name__}"
-            )
-        if not isinstance(max_power, (int, float)):
-            raise TypeError(
-                f"max_power must be of type `int | float`, but got value `{self.max_power}` of type {type(self.max_power).__name__}"
-            )
-
         self.beta: num_type = beta
         self.threshold: num_type = threshold
         self.max_power: num_type = max_power
@@ -1530,7 +1438,7 @@ class N_MOSFET(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "d", cast(property, cls.d)
         yield "s", cast(property, cls.s)
         yield "g", cast(property, cls.g)
@@ -1585,8 +1493,8 @@ class P_MOSFET(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._g_pin = Pin(self, 0, "G")
@@ -1625,7 +1533,7 @@ class P_MOSFET(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "g", cast(property, cls.g)
         yield "d", cast(property, cls.d)
         yield "s", cast(property, cls.s)
@@ -1676,8 +1584,8 @@ class CurrentSource(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._red_pin = Pin(self, 0, "red")
@@ -1707,7 +1615,7 @@ class CurrentSource(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -1751,7 +1659,7 @@ class _SourceElectricity(CircuitBase):
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation,
         identifier: str,
-        label: Optional[str],
+        label: str | None,
         lock_status: bool,
     ) -> None:
         self._red_pin = Pin(self, 0, "red")
@@ -1761,7 +1669,7 @@ class _SourceElectricity(CircuitBase):
         super().__init__(position, rotation, identifier, lock_status, label)
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -1797,8 +1705,8 @@ class SinewaveSource(_SourceElectricity):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         # this class is deprecated
@@ -1853,8 +1761,8 @@ class SquareSource(_SourceElectricity):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         # this class is deprecated
@@ -1909,8 +1817,8 @@ class TriangleSource(_SourceElectricity):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         # this class is deprecated
@@ -1965,8 +1873,8 @@ class SawtoothSource(_SourceElectricity):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         # this class is deprecated
@@ -2021,8 +1929,8 @@ class PulseSource(_SourceElectricity):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         # this class is deprecated

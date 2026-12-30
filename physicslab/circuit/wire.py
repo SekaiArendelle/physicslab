@@ -18,9 +18,4 @@ class WireInfo:
 
     @color.setter
     def color(self, value: ColorOfWire) -> None:
-        if not isinstance(value, ColorOfWire):
-            raise TypeError(
-                f"Parameter color must be of type `WireColor`, but got value {value} of type `{type(value).__name__}`"
-            )
-
         self.__color = value

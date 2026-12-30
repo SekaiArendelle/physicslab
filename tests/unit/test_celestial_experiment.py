@@ -1,23 +1,24 @@
+import inspect
 import os
 import pathlib
-import inspect
 import re
 import unittest
-from tests import _constant, support
+
 from physicslab import (
-    Position,
-    Velocity,
-    Acceleration,
-    generate_a_new_sav_path,
-    find_path_of_sav_name,
-    crt_celestial_experiment,
-    load_celestial_experiment_by_file_path,
-    load_celestial_experiment_by_sav_name,
+    Acceleration,  # noqa: F401 - evaluated constructor reprs reference this name.
     ElementNotExistError,
     ExperimentNotExistError,
+    Position,
+    Velocity,
+    crt_celestial_experiment,
+    find_path_of_sav_name,
+    generate_a_new_sav_path,
+    load_celestial_experiment_by_file_path,
+    load_celestial_experiment_by_sav_name,
 )
 from physicslab.celestial import planets
 from physicslab.celestial._base import CelestialBase
+from tests import _constant, support
 
 
 class TestCelestialExperiment(support.SaveDirectoryTestCase):

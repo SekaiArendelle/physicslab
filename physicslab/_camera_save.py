@@ -2,8 +2,9 @@
 
 import json
 from enum import Enum, unique
-from physicslab._typing import num_type
+
 from physicslab import coordinate_system
+from physicslab._typing import num_type
 
 
 @unique
@@ -42,11 +43,6 @@ class CameraSave:
 
     @camera_mode.setter
     def camera_mode(self, camera_mode: CameraMode) -> None:
-        if not isinstance(camera_mode, CameraMode):
-            raise TypeError(
-                f"camera_mode must be of type `CameraMode`, but got value {camera_mode} of type {type(camera_mode).__name__}"
-            )
-
         self.__camera_mode = camera_mode
 
     @property
@@ -56,11 +52,6 @@ class CameraSave:
 
     @distance.setter
     def distance(self, distance: num_type) -> None:
-        if not isinstance(distance, (int, float)):
-            raise TypeError(
-                f"distance must be of type `int | float`, but got value {distance} of type {type(distance).__name__}"
-            )
-
         self.__distance = distance
 
     @property
@@ -70,11 +61,6 @@ class CameraSave:
 
     @vision_center.setter
     def vision_center(self, vision_center: coordinate_system.Position) -> None:
-        if not isinstance(vision_center, coordinate_system.Position):
-            raise TypeError(
-                f"vision_center must be of type `Position`, but got value {vision_center} of type {type(vision_center).__name__}"
-            )
-
         self.__vision_center = vision_center
 
     @property
@@ -84,11 +70,6 @@ class CameraSave:
 
     @target_rotation.setter
     def target_rotation(self, target_rotation: coordinate_system.Rotation) -> None:
-        if not isinstance(target_rotation, coordinate_system.Rotation):
-            raise TypeError(
-                f"target_rotation must be of type `Rotation`, but got value {target_rotation} of type {type(target_rotation).__name__}"
-            )
-
         self.__target_rotation = target_rotation
 
     def as_dict(self) -> dict:

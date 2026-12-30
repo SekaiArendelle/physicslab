@@ -1,7 +1,7 @@
 """Live tests for community synchronous iterators."""
 
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from physicslab import Category, web
 from tests.integration._session import get_user
@@ -15,8 +15,8 @@ class TestWebIterators(unittest.TestCase):
 
     def test_notifications_msg_iter(self):
         counter = 0
-        start_timestamp = datetime(2026, 12, 29, tzinfo=timezone.utc).timestamp() * 1000
-        end_timestamp = datetime(2026, 12, 30, tzinfo=timezone.utc).timestamp() * 1000
+        start_timestamp = datetime(2026, 12, 29, tzinfo=UTC).timestamp() * 1000
+        end_timestamp = datetime(2026, 12, 30, tzinfo=UTC).timestamp() * 1000
         for msg in web.NotificationsIter(self.user, max_retry=2, category_id=5):
             self.assertIsInstance(msg["Timestamp"], (int, float))
             if msg["Timestamp"] < start_timestamp:
@@ -29,8 +29,8 @@ class TestWebIterators(unittest.TestCase):
     def test_banned_msg_iter(self):
         counter = 0
         # Use the most recent day with a confirmed ban record.
-        start_time = datetime(2026, 12, 19, tzinfo=timezone.utc)
-        end_time = datetime(2026, 12, 20, tzinfo=timezone.utc)
+        start_time = datetime(2026, 12, 19, tzinfo=UTC)
+        end_time = datetime(2026, 12, 20, tzinfo=UTC)
         for msg in web.BannedMsgIter(
             self.user,
             start_time=start_time.timestamp(),
@@ -70,8 +70,8 @@ class TestWebIterators(unittest.TestCase):
 
     def test_experiments_iter(self):
         counter = 0
-        start_timestamp = datetime(2026, 12, 27, tzinfo=timezone.utc).timestamp() * 1000
-        end_timestamp = datetime(2026, 12, 28, tzinfo=timezone.utc).timestamp() * 1000
+        start_timestamp = datetime(2026, 12, 27, tzinfo=UTC).timestamp() * 1000
+        end_timestamp = datetime(2026, 12, 28, tzinfo=UTC).timestamp() * 1000
         for msg in web.ExperimentsIter(
             self.user, category=Category.Experiment, max_retry=3
         ):

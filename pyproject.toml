@@ -31,17 +31,30 @@ dev = [
     "mkdocs",
     "mkdocs-material",
     "mkdocstrings[python]",
-    # Lint tools. The project targets Python 3.14, so mypy needs no version
-    # cap: it can both run on and target Python 3.14. The floor skips mypy
-    # 1.x, which predates Python 3.14 support.
-    "mypy>=2",
+    "pyright>=1.1.400,<2",
     # ruff is capped to keep the default rule set stable.
     "ruff>=0.16,<0.17",
 ]
 
-[tool.mypy]
-python_version = "3.14"
+[tool.pyright]
+include = ["physicslab", "tests/typing"]
+strict = ["physicslab/enums.py", "physicslab/_typing.py", "physicslab/errors.py", "physicslab/web/_request.py"]
+pythonVersion = "3.14"
+typeCheckingMode = "basic"
+reportMatchNotExhaustive = "error"
 
 [tool.ruff]
 line-length = 88
 target-version = "py314"
+extend-exclude = ["tests/_user.py"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# Package facades preserve public re-exports and their initialization order.
+"physicslab/**/__init__.py" = ["F401", "F403", "F405", "I001"]
+# Existing public pin names use the conventional electrical label "l".
+"physicslab/circuit/elements/basic_circuit.py" = ["E743"]
+# Manual reproductions configure the import path before loading the package.
+"tests/thread_pool/*.py" = ["E402"]

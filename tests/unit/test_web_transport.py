@@ -277,23 +277,13 @@ class TestTransportValidation(unittest.TestCase):
             request.assert_called_once()
             self.assertEqual(request.call_args.args[1], "http://example.test:80/source")
 
-    def test_invalid_arguments_fail_before_network(self):
+    def test_invalid_domain_constraints_fail_before_network(self):
         cases = [
-            ({"domain": None}, TypeError),
-            ({"path": None}, TypeError),
-            ({"method": None}, TypeError),
             ({"method": "DELETE"}, ValueError),
-            ({"header": []}, TypeError),
-            ({"body": "text"}, TypeError),
-            ({"fields": []}, TypeError),
             ({"fields": {}, "body": b"data"}, ValueError),
-            ({"port": "80"}, TypeError),
             ({"port": True}, TypeError),
             ({"port": 0}, ValueError),
             ({"port": 65536}, ValueError),
-            ({"verify": 1}, TypeError),
-            ({"use_https": 1}, TypeError),
-            ({"timeout": "30"}, TypeError),
             ({"timeout": True}, TypeError),
             ({"timeout": 0}, ValueError),
             ({"timeout": -1}, ValueError),
@@ -311,6 +301,25 @@ class TestTransportValidation(unittest.TestCase):
                     arguments.update(options)
                     _request._request(**arguments)
             request.assert_not_called()
+
+    def test_post_responses_require_json_objects(self):
+        for name in ("post_http", "post_https", "post_multipart"):
+            for payload in (b"[]", b"null", b'"text"', b"42", b"true"):
+                response = urllib3.HTTPResponse(status=200, body=payload)
+                arguments = {"domain": "example.test", "path": "test"}
+                if name == "post_multipart":
+                    arguments["fields"] = {}
+                else:
+                    arguments.update(header={}, body={})
+                with (
+                    self.subTest(transport=name, payload=payload),
+                    mock.patch.object(
+                        _request._SECURE_POOL, "request", return_value=response
+                    ) as request,
+                    self.assertRaisesRegex(TypeError, "JSON object"),
+                ):
+                    getattr(_request, name)(**arguments)
+                request.assert_called_once()
 
 
 class TestUploadImage(unittest.TestCase):

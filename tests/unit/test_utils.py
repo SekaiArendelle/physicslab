@@ -2,6 +2,8 @@ import io
 import json
 import os
 import pathlib
+import subprocess
+import sys
 import tempfile
 import threading
 import unittest
@@ -13,6 +15,62 @@ from physicslab.web._threadpool import CanceledError, ThreadPool
 
 
 class TestUtils(unittest.TestCase):
+    def test_color_backend_platform_selection(self):
+        module_path = pathlib.Path(utils.__file__).with_name("_color_print.py")
+        # Isolate stream rewrapping and platform-dependent globals from the runner.
+        script = """
+import ctypes
+import os
+import platform
+import runpy
+import sys
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+name, build = sys.argv[2], int(sys.argv[3])
+kernel32 = Mock()
+ctypes.windll = SimpleNamespace(kernel32=kernel32)
+if hasattr(sys, "getwindowsversion"):
+    del sys.getwindowsversion
+if name == "Windows":
+    sys.getwindowsversion = lambda: SimpleNamespace(major=10, minor=0, build=build)
+sys.platform = "win32" if name == "Windows" else "linux"
+platform.system = lambda: name
+os.environ.pop("NO_COLOR", None)
+module = runpy.run_path(sys.argv[1])
+expected_win32 = name == "Windows" and build < 22000
+assert module["_USE_WIN32_COLOR_API"] == expected_win32
+module["Red"]("warn").cprint(sys.stdout)
+if expected_win32:
+    assert kernel32.GetStdHandle.call_count == 2
+    assert kernel32.GetConsoleScreenBufferInfo.call_count == 1
+    assert kernel32.SetConsoleTextAttribute.call_count == 2
+else:
+    assert not kernel32.mock_calls
+"""
+        for platform_name, build, expected in (
+            ("Linux", 0, "\033[31mwarn\033[0m"),
+            ("Windows", 22000, "\033[31mwarn\033[0m"),
+            ("Windows", 19045, "warn"),
+        ):
+            with self.subTest(platform=platform_name, build=build):
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        "-c",
+                        script,
+                        str(module_path),
+                        platform_name,
+                        str(build),
+                    ],
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    timeout=30,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, expected)
+
     def test_no_color(self):
         from physicslab._color_print import Red, cprint
 

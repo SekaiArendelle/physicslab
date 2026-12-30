@@ -26,8 +26,7 @@ import io
 import os
 import platform
 import sys
-
-from physicslab._typing import final
+from typing import final
 
 if platform.system() in ("Windows", "Linux"):
     # On Windows and Linux, force UTF-8 to avoid UnicodeEncodeError from
@@ -36,13 +35,16 @@ if platform.system() in ("Windows", "Linux"):
     sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8")
 
 # Windows 11 supports ANSI escape sequences by default; use Win32 API only on older versions.
-_USE_WIN32_COLOR_API = platform.system() == "Windows" and (
-    sys.getwindowsversion().major,
-    sys.getwindowsversion().minor,
-    sys.getwindowsversion().build,
-) < (10, 0, 22000)
+if sys.platform == "win32":
+    _USE_WIN32_COLOR_API = (
+        sys.getwindowsversion().major,
+        sys.getwindowsversion().minor,
+        sys.getwindowsversion().build,
+    ) < (10, 0, 22000)
+else:
+    _USE_WIN32_COLOR_API = False
 
-if _USE_WIN32_COLOR_API:
+if sys.platform == "win32" and _USE_WIN32_COLOR_API:
     import ctypes
     from ctypes import wintypes
 
@@ -87,11 +89,6 @@ class _Color:
     def __init__(self, msg: str) -> None:
         if type(self) is _Color:
             raise NotImplementedError("_Color class can't be instantiated directly")
-        if not isinstance(msg, str):
-            raise TypeError(
-                f"Parameter msg must be of type `str`, but got value `{msg}` of type {type(msg).__name__}"
-            )
-
         self.msg = msg
 
     def __repr__(self) -> str:
@@ -102,7 +99,7 @@ class _Color:
         """Print this colored message to *file* using the appropriate color API."""
         if os.environ.get("NO_COLOR"):
             print(self.msg, end="", file=file)
-        elif _USE_WIN32_COLOR_API:
+        elif sys.platform == "win32" and _USE_WIN32_COLOR_API:
             import ctypes
 
             # Temporarily change terminal text attributes.

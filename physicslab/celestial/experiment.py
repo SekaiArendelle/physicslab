@@ -1,23 +1,23 @@
 """CelestialExperiment class and factory functions for Physics-Lab-AR celestial experiments."""
 
-import time
 import json
 import pathlib
-from physicslab import errors
-from physicslab import enums
-from physicslab.utils import find_path_of_sav_name
-from physicslab import coordinate_system
-from physicslab.enums import Category
-from physicslab.web import User, anonymous_login
-from physicslab._summary import Summary, construct_summary_from_plsav_dict
+import time
+from typing import Self
+
+from physicslab import coordinate_system, enums, errors
+from physicslab._camera_save import CameraMode, CameraSave
 from physicslab._experiment import (
     TYPE_TAG_CELESTIAL,
 )
+from physicslab._summary import Summary, construct_summary_from_plsav_dict
+from physicslab.enums import Category
+from physicslab.utils import find_path_of_sav_name
+from physicslab.web import User, anonymous_login
+
 from . import planets
-from ._status_save import CelestialStatusSave
 from ._base import CelestialBase
-from physicslab._typing import Self, Optional, Tuple, Set
-from physicslab._camera_save import CameraMode, CameraSave
+from ._status_save import CelestialStatusSave
 
 
 class CelestialExperiment:
@@ -29,15 +29,15 @@ class CelestialExperiment:
 
     def __init__(
         self,
-        name: Optional[str],
+        name: str | None,
         camera_save: CameraSave = CameraSave(
             CameraMode.celestial_mode,
             4.52230835,
             coordinate_system.Position(0, 0, 1.083),
             coordinate_system.Rotation(90, 0, 0),
         ),
-        introduction: Optional[str] = None,
-        tags: Optional[Set[enums.Tag]] = None,
+        introduction: str | None = None,
+        tags: set[enums.Tag] | None = None,
     ) -> None:
         self.status_save = CelestialStatusSave()
         self.camera_save = camera_save
@@ -95,12 +95,12 @@ class CelestialExperiment:
         pass
 
     @property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         """Returns the experiment name."""
         return self.summary.subject
 
     @name.setter
-    def name(self, name: Optional[str]) -> None:
+    def name(self, name: str | None) -> None:
         self.summary.subject = name
 
     @property
@@ -110,11 +110,6 @@ class CelestialExperiment:
 
     @status_save.setter
     def status_save(self, status_save: CelestialStatusSave) -> None:
-        if not isinstance(status_save, CelestialStatusSave):
-            raise TypeError(
-                f"status_save must be of type `CelestialStatusSave`, but got value {status_save} of type {type(status_save).__name__}"
-            )
-
         self.__status_save = status_save
 
     @property
@@ -124,29 +119,24 @@ class CelestialExperiment:
 
     @camera_save.setter
     def camera_save(self, camera_save: CameraSave) -> None:
-        if not isinstance(camera_save, CameraSave):
-            raise TypeError(
-                f"camera_save must be of type `CameraSave`, but got value {camera_save} of type {type(camera_save).__name__}"
-            )
-
         self.__camera_save = camera_save
 
     @property
-    def introduction(self) -> Optional[str]:
+    def introduction(self) -> str | None:
         """Returns the experiment introduction (may be ``None``)."""
         return self.summary.description
 
     @introduction.setter
-    def introduction(self, introduction: Optional[str]) -> None:
+    def introduction(self, introduction: str | None) -> None:
         self.summary.description = introduction
 
     @property
-    def tags(self) -> Set[enums.Tag]:
+    def tags(self) -> set[enums.Tag]:
         """Community tags of this experiment."""
         return self.summary.tags
 
     @tags.setter
-    def tags(self, tags: Set[enums.Tag]) -> None:
+    def tags(self, tags: set[enums.Tag]) -> None:
         self.summary.tags = tags
 
     @property
@@ -156,10 +146,6 @@ class CelestialExperiment:
 
     @summary.setter
     def summary(self, summary: Summary) -> None:
-        if not isinstance(summary, Summary):
-            raise TypeError(
-                f"summary must be of type `Summary`, but got value {summary} of type {type(summary).__name__}"
-            )
         self.__summary = summary
 
     def crt_a_element(self, element: CelestialBase) -> Self:
@@ -239,19 +225,11 @@ class CelestialExperiment:
         Args:
             path: The filesystem path of the target .plsav file.
 
-        Raises:
-            TypeError: If path is not a pathlib.Path instance.
-
         """
-        if not isinstance(path, pathlib.Path):
-            raise TypeError(
-                f"path must be of type `Path`, but got value {path} of type {type(path).__name__}"
-            )
-
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             json.dump(self.as_plsav_dict(), f, ensure_ascii=True)
 
-    def merge(self, other: "CelestialExperiment") -> Self:
+    def merge(self, other: CelestialExperiment) -> Self:
         """Merges another CelestialExperiment's elements into this one.
 
         Args:
@@ -260,21 +238,18 @@ class CelestialExperiment:
         Returns:
             Self, to allow method chaining.
 
-        Raises:
-            TypeError: If other is not a CelestialExperiment instance.
-
         """
-        if not isinstance(other, CelestialExperiment):
-            raise TypeError(
-                f"parameter other must be of type `CelestialExperiment`, but got value {other} of type {type(other).__name__}"
-            )
-
         self.status_save.append_range(other.status_save)
 
         return self
 
 
 def _dict_to_element(element_dict: dict) -> CelestialBase:
+    if element_dict["Identifier"] is not None and not isinstance(
+        element_dict["Identifier"], str
+    ):
+        raise TypeError("saved element Identifier must be of type `str | None`")
+
     model_id = element_dict["Model"]
     identifier = element_dict["Identifier"]
     position = coordinate_system.construct_position_from_plsav_str(
@@ -342,10 +317,10 @@ def _dict_to_element(element_dict: dict) -> CelestialBase:
     elif model_id == "Ocean":
         return planets.Ocean(position, velocity, acceleration, identifier)
     else:
-        errors.unreachable()
+        raise errors.InvalidSavError()
 
 
-def crt_celestial_experiment(name: Optional[str]) -> CelestialExperiment:
+def crt_celestial_experiment(name: str | None) -> CelestialExperiment:
     """Creates and returns a new CelestialExperiment with the given name.
 
     Args:
@@ -370,19 +345,14 @@ def load_celestial_experiment_by_file_path(
         A CelestialExperiment populated with elements from the file.
 
     Raises:
-        TypeError: If path is not a pathlib.Path instance.
         ExperimentNotExistError: If the file does not exist.
         ExperimentTypeError: If the file does not contain a celestial experiment.
 
     """
-    if not isinstance(path, pathlib.Path):
-        raise TypeError(
-            f"path must be of type `Path`, but got value {path} of type {type(path).__name__}"
-        )
     if not path.exists() or not path.is_file():
         raise errors.ExperimentNotExistError(f'File "{path}" does not exist')
 
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         plasv_dict = json.load(f)
     if plasv_dict["Type"] != 3:
         raise errors.ExperimentTypeError(
@@ -414,7 +384,7 @@ def load_celestial_experiment_by_file_path(
 
 def load_celestial_experiment_by_sav_name(
     sav_name: str,
-) -> Tuple[CelestialExperiment, pathlib.Path]:
+) -> tuple[CelestialExperiment, pathlib.Path]:
     """Finds and loads a CelestialExperiment by its save name.
 
     Args:
@@ -437,7 +407,7 @@ def load_celestial_experiment_by_sav_name(
 
 
 def load_celestial_experiment_from_app(
-    content_id: str, category: Category, user: Optional[User] = None
+    content_id: str, category: Category, user: User | None = None
 ) -> CelestialExperiment:
     """Downloads and loads a CelestialExperiment from the Physics-Lab-AR app server.
 
@@ -450,25 +420,11 @@ def load_celestial_experiment_from_app(
         A CelestialExperiment populated with elements from the server.
 
     Raises:
-        TypeError: If content_id, category, or user have incorrect types.
         ExperimentTypeError: If the server content is not a celestial experiment.
 
     """
-    if not isinstance(content_id, str):
-        raise TypeError(
-            f"content_id must be of type `str`, but got value {content_id} of type {type(content_id).__name__}`"
-        )
-    if not isinstance(category, Category):
-        raise TypeError(
-            f"category must be of type `Category`, but got value {category} of type {type(category).__name__}`"
-        )
     if user is None:
         user = anonymous_login()
-    if not isinstance(user, User):
-        raise TypeError(
-            f"user must be of type `User`, but got value {user} of type {type(user).__name__}`"
-        )
-
     _summary = user.get_summary(content_id, category)["Data"]
     _experiment = user.get_experiment(_summary["ContentID"])["Data"]
 
