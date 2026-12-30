@@ -1,19 +1,20 @@
 """Save-state container for celestial experiment elements and simulation settings."""
 
-import uuid
 import json
-from physicslab import coordinate_system
-from physicslab import errors
-from physicslab._typing import List, Dict, num_type
+import uuid
+
+from physicslab import coordinate_system, errors
+from physicslab._typing import num_type
+
 from . import _base
 
 
 class CelestialStatusSave:
     """Manages a collection of celestial elements and their simulation settings."""
 
-    __elements: List[_base.CelestialBase]
-    __id2element: Dict[str, _base.CelestialBase]
-    __position2element: Dict[coordinate_system.Position, _base.CelestialBase]
+    __elements: list[_base.CelestialBase]
+    __id2element: dict[str, _base.CelestialBase]
+    __position2element: dict[coordinate_system.Position, _base.CelestialBase]
 
     __main_identifier: str
     __world_time: num_type
@@ -37,17 +38,17 @@ class CelestialStatusSave:
         self.star_present = True
 
     @property
-    def elements(self) -> List[_base.CelestialBase]:
+    def elements(self) -> list[_base.CelestialBase]:
         """Returns the list of all celestial elements."""
         return self.__elements
 
     @property
-    def id2element(self) -> Dict[str, _base.CelestialBase]:
+    def id2element(self) -> dict[str, _base.CelestialBase]:
         """Returns the dict mapping element identifiers to elements."""
         return self.__id2element
 
     @property
-    def position2element(self) -> Dict[coordinate_system.Position, _base.CelestialBase]:
+    def position2element(self) -> dict[coordinate_system.Position, _base.CelestialBase]:
         """Returns the dict mapping element positions to elements."""
         return self.__position2element
 
@@ -171,7 +172,7 @@ class CelestialStatusSave:
         self.id2element[element.identifier] = element
         self.position2element[element.position] = element
 
-    def append_range(self, other: "CelestialStatusSave") -> None:
+    def append_range(self, other: CelestialStatusSave) -> None:
         """Appends all elements from another CelestialStatusSave instance.
 
         Args:

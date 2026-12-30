@@ -1,20 +1,20 @@
 """Runtime state storage for a circuit experiment."""
 
 import json
-from physicslab import errors
+
+from physicslab import coordinate_system, errors
+from physicslab.vendor import undirected_graph
+
 from .base import CircuitBase, Pin
 from .wire import WireInfo
-from physicslab import coordinate_system
-from physicslab._typing import List, Dict
-from physicslab.vendor import undirected_graph
 
 
 class CircuitStatusSave:
     """Stores the runtime state of a circuit experiment (elements, wires, look-ups)."""
 
-    __elements: List[CircuitBase]
-    __id2element: Dict[str, CircuitBase]
-    __position2element: Dict[coordinate_system.Position, CircuitBase]
+    __elements: list[CircuitBase]
+    __id2element: dict[str, CircuitBase]
+    __position2element: dict[coordinate_system.Position, CircuitBase]
     __circuit_graph: undirected_graph.UndirectedGraph[Pin, WireInfo]
 
     def __init__(self) -> None:
@@ -24,17 +24,17 @@ class CircuitStatusSave:
         self.__circuit_graph = undirected_graph.UndirectedGraph()
 
     @property
-    def elements(self) -> List[CircuitBase]:
+    def elements(self) -> list[CircuitBase]:
         """Ordered list of all circuit elements."""
         return self.__elements
 
     @property
-    def id2element(self) -> Dict[str, CircuitBase]:
+    def id2element(self) -> dict[str, CircuitBase]:
         """Mapping from element identifier to element instance."""
         return self.__id2element
 
     @property
-    def position2element(self) -> Dict[coordinate_system.Position, CircuitBase]:
+    def position2element(self) -> dict[coordinate_system.Position, CircuitBase]:
         """Mapping from position to element instance."""
         return self.__position2element
 
@@ -144,7 +144,7 @@ class CircuitStatusSave:
         del self.id2element[element.identifier]
         del self.position2element[element.position]
 
-        need_remove_pins: List[Pin] = [
+        need_remove_pins: list[Pin] = [
             pin for pin in self.circuit_graph.nodes() if pin.element == element
         ]
         for pin in need_remove_pins:
@@ -167,7 +167,7 @@ class CircuitStatusSave:
 
         self.circuit_graph.remove_edge(source_pin, target_pin)
 
-    def append_range(self, other: "CircuitStatusSave") -> None:
+    def append_range(self, other: CircuitStatusSave) -> None:
         """Merge all elements and wires from *other* into this status save."""
         if not isinstance(other, CircuitStatusSave):
             raise TypeError(

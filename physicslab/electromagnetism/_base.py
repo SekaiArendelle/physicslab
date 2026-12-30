@@ -1,6 +1,7 @@
 """Base class for electromagnetism experiment elements."""
 
 import abc
+
 from physicslab import coordinate_system
 
 

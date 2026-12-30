@@ -1,18 +1,18 @@
 """Runtime state storage for an electromagnetism experiment."""
 
 import json
-from physicslab import coordinate_system
-from physicslab import errors
-from physicslab._typing import List, Dict
+
+from physicslab import coordinate_system, errors
+
 from . import _base
 
 
 class ElectromagnetismStatusSave:
     """Stores the runtime state of an electromagnetism experiment (elements, look-ups)."""
 
-    __elements: List[_base.ElectromagnetismBase]
-    __id2element: Dict[str, _base.ElectromagnetismBase]
-    __position2element: Dict[coordinate_system.Position, _base.ElectromagnetismBase]
+    __elements: list[_base.ElectromagnetismBase]
+    __id2element: dict[str, _base.ElectromagnetismBase]
+    __position2element: dict[coordinate_system.Position, _base.ElectromagnetismBase]
 
     def __init__(self) -> None:
         self.__elements = []
@@ -20,19 +20,19 @@ class ElectromagnetismStatusSave:
         self.__position2element = {}
 
     @property
-    def elements(self) -> List[_base.ElectromagnetismBase]:
+    def elements(self) -> list[_base.ElectromagnetismBase]:
         """Ordered list of all elements in the experiment."""
         return self.__elements
 
     @property
-    def id2element(self) -> Dict[str, _base.ElectromagnetismBase]:
+    def id2element(self) -> dict[str, _base.ElectromagnetismBase]:
         """Mapping from element identifier to element instance."""
         return self.__id2element
 
     @property
     def position2element(
         self,
-    ) -> Dict[coordinate_system.Position, _base.ElectromagnetismBase]:
+    ) -> dict[coordinate_system.Position, _base.ElectromagnetismBase]:
         """Mapping from position to element instance."""
         return self.__position2element
 
@@ -59,7 +59,7 @@ class ElectromagnetismStatusSave:
         self.id2element[element.identifier] = element
         self.position2element[element.position] = element
 
-    def append_range(self, other: "ElectromagnetismStatusSave") -> None:
+    def append_range(self, other: ElectromagnetismStatusSave) -> None:
         """Merge all elements from *other* into this status save."""
         if not isinstance(other, ElectromagnetismStatusSave):
             raise TypeError(

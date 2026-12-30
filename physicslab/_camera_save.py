@@ -2,8 +2,9 @@
 
 import json
 from enum import Enum, unique
-from physicslab._typing import num_type
+
 from physicslab import coordinate_system
+from physicslab._typing import num_type
 
 
 @unique

@@ -1,6 +1,6 @@
 """Custom exception types and error helpers for physicslab."""
 
-from ._typing import NoReturn
+from typing import NoReturn
 
 BUG_REPORT: str = (
     "please send a bug-report at "

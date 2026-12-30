@@ -3,23 +3,23 @@
 import json
 import pathlib
 import time
-from physicslab import coordinate_system
-from physicslab import enums
-from physicslab import errors
-from physicslab.utils import (
-    find_path_of_sav_name,
-)
-from physicslab.enums import Category, ColorOfWire, SwitchState, PDTSwitchState
-from physicslab.web import User, anonymous_login
+from typing import Self
+
+from physicslab import coordinate_system, enums, errors
 from physicslab._camera_save import CameraMode, CameraSave
-from physicslab._typing import Optional, Self, Tuple, Set
-from physicslab._summary import Summary, construct_summary_from_plsav_dict
 from physicslab._experiment import (
     TYPE_TAG_CIRCUIT,
 )
+from physicslab._summary import Summary, construct_summary_from_plsav_dict
+from physicslab.enums import Category, ColorOfWire, PDTSwitchState, SwitchState
+from physicslab.utils import (
+    find_path_of_sav_name,
+)
+from physicslab.web import User, anonymous_login
+
 from . import elements
-from .base import CircuitBase, Pin
 from ._status_save import CircuitStatusSave
+from .base import CircuitBase, Pin
 from .wire import WireInfo
 
 
@@ -32,15 +32,15 @@ class CircuitExperiment:
 
     def __init__(
         self,
-        name: Optional[str],
+        name: str | None,
         camera_save: CameraSave = CameraSave(
             CameraMode.circuit_mode,
             2.7,
             coordinate_system.Position(-0.1715205, -0.7228146, 1.08),
             coordinate_system.Rotation(50, 0, 0),
         ),
-        introduction: Optional[str] = None,
-        tags: Optional[Set[enums.Tag]] = None,
+        introduction: str | None = None,
+        tags: set[enums.Tag] | None = None,
     ) -> None:
         self.status_save = CircuitStatusSave()
         self.camera_save = camera_save
@@ -98,12 +98,12 @@ class CircuitExperiment:
         pass
 
     @property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         """Display name of this experiment (may be ``None``)."""
         return self.summary.subject
 
     @name.setter
-    def name(self, name: Optional[str]) -> None:
+    def name(self, name: str | None) -> None:
         self.summary.subject = name
 
     @property
@@ -135,21 +135,21 @@ class CircuitExperiment:
         self.__camera_save = camera_save
 
     @property
-    def introduction(self) -> Optional[str]:
+    def introduction(self) -> str | None:
         """Introduction of this experiment (may be ``None``)."""
         return self.summary.description
 
     @introduction.setter
-    def introduction(self, introduction: Optional[str]) -> None:
+    def introduction(self, introduction: str | None) -> None:
         self.summary.description = introduction
 
     @property
-    def tags(self) -> Set[enums.Tag]:
+    def tags(self) -> set[enums.Tag]:
         """Community tags of this experiment."""
         return self.summary.tags
 
     @tags.setter
-    def tags(self, tags: Set[enums.Tag]) -> None:
+    def tags(self, tags: set[enums.Tag]) -> None:
         self.summary.tags = tags
 
     @property
@@ -299,7 +299,7 @@ class CircuitExperiment:
         with path.open("w", encoding="utf-8", newline="\n") as f:
             json.dump(self.as_plsav_dict(), f, ensure_ascii=True)
 
-    def merge(self, other: "CircuitExperiment") -> Self:
+    def merge(self, other: CircuitExperiment) -> Self:
         """Merge all elements and wires from *other* into this experiment."""
         if not isinstance(other, CircuitExperiment):
             raise TypeError(
@@ -1075,7 +1075,7 @@ def _dict_to_element(element_dict: dict) -> CircuitBase:
         errors.unreachable()
 
 
-def crt_circuit_experiment(name: Optional[str]) -> CircuitExperiment:
+def crt_circuit_experiment(name: str | None) -> CircuitExperiment:
     """Create and return a new empty circuit experiment with the given *name*."""
     return CircuitExperiment(name)
 
@@ -1102,7 +1102,7 @@ def load_circuit_experiment_by_file_path(path: pathlib.Path) -> CircuitExperimen
     if not path.exists() or not path.is_file():
         raise errors.ExperimentNotExistError(f'File "{path}" does not exist')
 
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         plasv_dict = json.load(f)
     if plasv_dict["Type"] != 0:
         raise errors.ExperimentTypeError(
@@ -1241,7 +1241,7 @@ def load_circuit_experiment_by_file_path(path: pathlib.Path) -> CircuitExperimen
 
 def load_circuit_experiment_by_sav_name(
     sav_name: str,
-) -> Tuple[CircuitExperiment, pathlib.Path]:
+) -> tuple[CircuitExperiment, pathlib.Path]:
     """Load a circuit experiment by its save-file display name.
 
     Args:
@@ -1266,7 +1266,7 @@ def load_circuit_experiment_by_sav_name(
 def load_circuit_experiment_from_app(
     content_id: str,
     category: Category,
-    user: Optional[User] = None,
+    user: User | None = None,
 ) -> CircuitExperiment:
     """Download and load a circuit experiment from Physics-Lab-AR.
 

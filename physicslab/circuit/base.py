@@ -1,8 +1,10 @@
 """Base classes for circuit elements and pin connections."""
 
 import abc
+from collections.abc import Generator, Iterator
+
 from physicslab import coordinate_system
-from physicslab._typing import Optional, CircuitElementData, Iterator, Tuple, Generator
+from physicslab._typing import CircuitElementData
 
 
 class CircuitBase:
@@ -12,7 +14,7 @@ class CircuitBase:
     __rotation: coordinate_system.Rotation
     __identifier: str
     __lock_status: bool
-    __label: Optional[str]
+    __label: str | None
 
     def __init__(
         self,
@@ -20,7 +22,7 @@ class CircuitBase:
         rotation: coordinate_system.Rotation,
         identifier: str,
         lock_status: bool,
-        label: Optional[str],
+        label: str | None,
     ) -> None:
         if not isinstance(position, coordinate_system.Position):
             raise TypeError(
@@ -92,12 +94,12 @@ class CircuitBase:
         self.__lock_status = value
 
     @property
-    def label(self) -> Optional[str]:
+    def label(self) -> str | None:
         """Optional user-visible label for this element."""
         return self.__label
 
     @label.setter
-    def label(self, value: Optional[str]) -> None:
+    def label(self, value: str | None) -> None:
         if not isinstance(value, (str, type(None))):
             raise TypeError(
                 f"label must be of type `Optional[str]`, but got value {value} of type `{type(value).__name__}`"
@@ -112,7 +114,7 @@ class CircuitBase:
             "Subclasses of CircuitBase must implement the as_dict method"
         )
 
-    def all_pins(self) -> Iterator[Tuple[str, "Pin"]]:
+    def all_pins(self) -> Iterator[tuple[str, Pin]]:
         """Yield ``(pin_name, pin_instance)`` pairs for all pins on this element."""
         if type(self) is CircuitBase:
             raise NotImplementedError(
@@ -131,7 +133,7 @@ class CircuitBase:
 
     @classmethod
     @abc.abstractmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         """Iterate over all the properties of this class that are Pin instances.
 
         This method must be implemented by subclasses; it is used by the default

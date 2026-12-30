@@ -1,23 +1,23 @@
 """High-level electromagnetism experiment API."""
 
 import json
-import time
 import pathlib
-from physicslab import errors
-from physicslab import enums
-from physicslab.utils import find_path_of_sav_name
-from physicslab import coordinate_system
-from physicslab.enums import Category
-from physicslab.web import User, anonymous_login
-from physicslab._summary import Summary, construct_summary_from_plsav_dict
+import time
+from typing import Self
+
+from physicslab import coordinate_system, enums, errors
+from physicslab._camera_save import CameraMode, CameraSave
 from physicslab._experiment import (
     TYPE_TAG_ELECTROMAGNETISM,
 )
+from physicslab._summary import Summary, construct_summary_from_plsav_dict
+from physicslab.enums import Category
+from physicslab.utils import find_path_of_sav_name
+from physicslab.web import User, anonymous_login
+
 from . import elements
-from physicslab._camera_save import CameraMode, CameraSave
-from ._status_save import ElectromagnetismStatusSave
 from ._base import ElectromagnetismBase
-from physicslab._typing import Self, Optional, Tuple, Set
+from ._status_save import ElectromagnetismStatusSave
 
 
 class ElectromagnetismExperiment:
@@ -29,15 +29,15 @@ class ElectromagnetismExperiment:
 
     def __init__(
         self,
-        name: Optional[str],
+        name: str | None,
         camera_save: CameraSave = CameraSave(
             CameraMode.electromagnetism_mode,
             2,
             coordinate_system.Position(0, 0, 0.88),
             coordinate_system.Rotation(90, 0, 0),
         ),
-        introduction: Optional[str] = None,
-        tags: Optional[Set[enums.Tag]] = None,
+        introduction: str | None = None,
+        tags: set[enums.Tag] | None = None,
     ) -> None:
         self.status_save = ElectromagnetismStatusSave()
         self.camera_save = camera_save
@@ -95,12 +95,12 @@ class ElectromagnetismExperiment:
         pass
 
     @property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         """Display name of this experiment (may be ``None``)."""
         return self.summary.subject
 
     @name.setter
-    def name(self, name: Optional[str]) -> None:
+    def name(self, name: str | None) -> None:
         self.summary.subject = name
 
     @property
@@ -132,21 +132,21 @@ class ElectromagnetismExperiment:
         self.__camera_save = camera_save
 
     @property
-    def introduction(self) -> Optional[str]:
+    def introduction(self) -> str | None:
         """Introduction of this experiment (may be ``None``)."""
         return self.summary.description
 
     @introduction.setter
-    def introduction(self, introduction: Optional[str]) -> None:
+    def introduction(self, introduction: str | None) -> None:
         self.summary.description = introduction
 
     @property
-    def tags(self) -> Set[enums.Tag]:
+    def tags(self) -> set[enums.Tag]:
         """Community tags of this experiment."""
         return self.summary.tags
 
     @tags.setter
-    def tags(self, tags: Set[enums.Tag]) -> None:
+    def tags(self, tags: set[enums.Tag]) -> None:
         self.summary.tags = tags
 
     @property
@@ -246,7 +246,7 @@ class ElectromagnetismExperiment:
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             json.dump(self.as_plsav_dict(), f, ensure_ascii=True)
 
-    def merge(self, other: "ElectromagnetismExperiment") -> Self:
+    def merge(self, other: ElectromagnetismExperiment) -> Self:
         """Merge all elements from *other* into this experiment and return ``self``."""
         if not isinstance(other, ElectromagnetismExperiment):
             raise TypeError(
@@ -335,7 +335,7 @@ def _dict_to_element(element_dict: dict) -> ElectromagnetismBase:
         errors.unreachable()
 
 
-def crt_electromagnetism_experiment(name: Optional[str]) -> ElectromagnetismExperiment:
+def crt_electromagnetism_experiment(name: str | None) -> ElectromagnetismExperiment:
     """Create and return a new empty electromagnetism experiment with the given *name*."""
     return ElectromagnetismExperiment(name)
 
@@ -364,7 +364,7 @@ def load_electromagnetism_experiment_by_file_path(
     if not path.exists() or not path.is_file():
         raise errors.ExperimentNotExistError(f'File "{path}" does not exist')
 
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         plasv_dict = json.load(f)
     if plasv_dict["Type"] != 4:
         raise errors.ExperimentTypeError(
@@ -399,7 +399,7 @@ def load_electromagnetism_experiment_by_file_path(
 
 def load_electromagnetism_experiment_by_sav_name(
     sav_name: str,
-) -> Tuple[ElectromagnetismExperiment, pathlib.Path]:
+) -> tuple[ElectromagnetismExperiment, pathlib.Path]:
     """Load an electromagnetism experiment by its save-file display name.
 
     Args:
@@ -422,7 +422,7 @@ def load_electromagnetism_experiment_by_sav_name(
 
 
 def load_electromagnetism_experiment_from_app(
-    content_id: str, category: Category, user: Optional[User] = None
+    content_id: str, category: Category, user: User | None = None
 ) -> ElectromagnetismExperiment:
     """Download and load an electromagnetism experiment from Physics-Lab-AR.
 

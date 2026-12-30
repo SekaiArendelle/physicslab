@@ -1,7 +1,5 @@
 """Version information for the physicslab package."""
 
-from typing import Tuple
-
 
 class _Version:
     """Semantic version container supporting comparison operators."""
@@ -60,7 +58,7 @@ class _Version:
     def __str__(self) -> str:
         return f"{self.major}.{self.minor}.{self.patch}"
 
-    def to_tuple(self) -> Tuple[int, int, int]:
+    def to_tuple(self) -> tuple[int, int, int]:
         """Return the version as a ``(major, minor, patch)`` tuple."""
         return self.major, self.minor, self.patch
 

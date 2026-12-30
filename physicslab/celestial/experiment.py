@@ -1,23 +1,23 @@
 """CelestialExperiment class and factory functions for Physics-Lab-AR celestial experiments."""
 
-import time
 import json
 import pathlib
-from physicslab import errors
-from physicslab import enums
-from physicslab.utils import find_path_of_sav_name
-from physicslab import coordinate_system
-from physicslab.enums import Category
-from physicslab.web import User, anonymous_login
-from physicslab._summary import Summary, construct_summary_from_plsav_dict
+import time
+from typing import Self
+
+from physicslab import coordinate_system, enums, errors
+from physicslab._camera_save import CameraMode, CameraSave
 from physicslab._experiment import (
     TYPE_TAG_CELESTIAL,
 )
+from physicslab._summary import Summary, construct_summary_from_plsav_dict
+from physicslab.enums import Category
+from physicslab.utils import find_path_of_sav_name
+from physicslab.web import User, anonymous_login
+
 from . import planets
-from ._status_save import CelestialStatusSave
 from ._base import CelestialBase
-from physicslab._typing import Self, Optional, Tuple, Set
-from physicslab._camera_save import CameraMode, CameraSave
+from ._status_save import CelestialStatusSave
 
 
 class CelestialExperiment:
@@ -29,15 +29,15 @@ class CelestialExperiment:
 
     def __init__(
         self,
-        name: Optional[str],
+        name: str | None,
         camera_save: CameraSave = CameraSave(
             CameraMode.celestial_mode,
             4.52230835,
             coordinate_system.Position(0, 0, 1.083),
             coordinate_system.Rotation(90, 0, 0),
         ),
-        introduction: Optional[str] = None,
-        tags: Optional[Set[enums.Tag]] = None,
+        introduction: str | None = None,
+        tags: set[enums.Tag] | None = None,
     ) -> None:
         self.status_save = CelestialStatusSave()
         self.camera_save = camera_save
@@ -95,12 +95,12 @@ class CelestialExperiment:
         pass
 
     @property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         """Returns the experiment name."""
         return self.summary.subject
 
     @name.setter
-    def name(self, name: Optional[str]) -> None:
+    def name(self, name: str | None) -> None:
         self.summary.subject = name
 
     @property
@@ -132,21 +132,21 @@ class CelestialExperiment:
         self.__camera_save = camera_save
 
     @property
-    def introduction(self) -> Optional[str]:
+    def introduction(self) -> str | None:
         """Returns the experiment introduction (may be ``None``)."""
         return self.summary.description
 
     @introduction.setter
-    def introduction(self, introduction: Optional[str]) -> None:
+    def introduction(self, introduction: str | None) -> None:
         self.summary.description = introduction
 
     @property
-    def tags(self) -> Set[enums.Tag]:
+    def tags(self) -> set[enums.Tag]:
         """Community tags of this experiment."""
         return self.summary.tags
 
     @tags.setter
-    def tags(self, tags: Set[enums.Tag]) -> None:
+    def tags(self, tags: set[enums.Tag]) -> None:
         self.summary.tags = tags
 
     @property
@@ -251,7 +251,7 @@ class CelestialExperiment:
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             json.dump(self.as_plsav_dict(), f, ensure_ascii=True)
 
-    def merge(self, other: "CelestialExperiment") -> Self:
+    def merge(self, other: CelestialExperiment) -> Self:
         """Merges another CelestialExperiment's elements into this one.
 
         Args:
@@ -345,7 +345,7 @@ def _dict_to_element(element_dict: dict) -> CelestialBase:
         errors.unreachable()
 
 
-def crt_celestial_experiment(name: Optional[str]) -> CelestialExperiment:
+def crt_celestial_experiment(name: str | None) -> CelestialExperiment:
     """Creates and returns a new CelestialExperiment with the given name.
 
     Args:
@@ -382,7 +382,7 @@ def load_celestial_experiment_by_file_path(
     if not path.exists() or not path.is_file():
         raise errors.ExperimentNotExistError(f'File "{path}" does not exist')
 
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         plasv_dict = json.load(f)
     if plasv_dict["Type"] != 3:
         raise errors.ExperimentTypeError(
@@ -414,7 +414,7 @@ def load_celestial_experiment_by_file_path(
 
 def load_celestial_experiment_by_sav_name(
     sav_name: str,
-) -> Tuple[CelestialExperiment, pathlib.Path]:
+) -> tuple[CelestialExperiment, pathlib.Path]:
     """Finds and loads a CelestialExperiment by its save name.
 
     Args:
@@ -437,7 +437,7 @@ def load_celestial_experiment_by_sav_name(
 
 
 def load_celestial_experiment_from_app(
-    content_id: str, category: Category, user: Optional[User] = None
+    content_id: str, category: Category, user: User | None = None
 ) -> CelestialExperiment:
     """Downloads and loads a CelestialExperiment from the Physics-Lab-AR app server.
 

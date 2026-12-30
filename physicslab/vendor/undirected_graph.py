@@ -15,7 +15,7 @@ Url: https://github.com/SekaiArendelle/undirected_graph_py.git
 """
 
 import copy
-from typing import Generic, TypeVar, Dict, Iterator, Tuple, Set
+from collections.abc import Iterator
 
 
 class InvalidEdgeError(Exception):
@@ -78,14 +78,10 @@ class EdgeNotExistsError(Exception):
         return self.__err_msg
 
 
-_Node = TypeVar("_Node")
-_Edge = TypeVar("_Edge")
-
-
-class UndirectedGraph(Generic[_Node, _Edge]):
+class UndirectedGraph[Node, Edge]:
     """An undirected graph implementation using an adjacency list representation."""
 
-    _adjacency_list: Dict[_Node, Dict[_Node, _Edge]]
+    _adjacency_list: dict[Node, dict[Node, Edge]]
     # to speed up calculating counting edges
     _count_edges: int
 
@@ -94,7 +90,7 @@ class UndirectedGraph(Generic[_Node, _Edge]):
         self._adjacency_list = {}
         self._count_edges = 0
 
-    def __contains__(self, node: _Node) -> bool:
+    def __contains__(self, node: Node) -> bool:
         """Check if a node exists in the graph.
 
         Args:
@@ -125,7 +121,7 @@ class UndirectedGraph(Generic[_Node, _Edge]):
         cls = self.__class__.__name__
         return f"{cls}({list(self.edges())})"
 
-    def __deepcopy__(self, memo) -> "UndirectedGraph":
+    def __deepcopy__(self, memo) -> UndirectedGraph:
         """Create a deep copy of the graph.
 
         Args:
@@ -139,19 +135,19 @@ class UndirectedGraph(Generic[_Node, _Edge]):
             return memo[id(self)]
         return self.copy()
 
-    def copy(self) -> "UndirectedGraph":
+    def copy(self) -> UndirectedGraph:
         """Create a shallow copy of the graph.
 
         Returns:
             A shallow copy of the graph
 
         """
-        result: "UndirectedGraph[_Node, _Edge]" = UndirectedGraph()
+        result: UndirectedGraph[Node, Edge] = UndirectedGraph()
         result._adjacency_list = copy.deepcopy(self._adjacency_list)
         result._count_edges = self._count_edges
         return result
 
-    def swap(self, other: "UndirectedGraph") -> None:
+    def swap(self, other: UndirectedGraph) -> None:
         """Swap the contents of this graph with another graph.
 
         Args:
@@ -173,7 +169,7 @@ class UndirectedGraph(Generic[_Node, _Edge]):
         """
         return self._adjacency_list == {}
 
-    def add_node(self, node: _Node) -> None:
+    def add_node(self, node: Node) -> None:
         """Add a node to the graph.
 
         Args:
@@ -187,7 +183,7 @@ class UndirectedGraph(Generic[_Node, _Edge]):
             raise NodeExistsError(f"Node {node} already exists")
         self._adjacency_list[node] = {}
 
-    def remove_node(self, node: _Node) -> None:
+    def remove_node(self, node: Node) -> None:
         """Remove a node and all its edges from the graph.
 
         Args:
@@ -205,7 +201,7 @@ class UndirectedGraph(Generic[_Node, _Edge]):
         self._count_edges -= len(self._adjacency_list[node])
         self._adjacency_list.pop(node)
 
-    def construct_edge(self, node1: _Node, node2: _Node, edge: _Edge) -> None:
+    def construct_edge(self, node1: Node, node2: Node, edge: Edge) -> None:
         """Add a new edge between two nodes in the graph.
 
         Args:
@@ -234,7 +230,7 @@ class UndirectedGraph(Generic[_Node, _Edge]):
 
         self._count_edges += 1
 
-    def assign_edge(self, node1: _Node, node2: _Node, edge: _Edge) -> None:
+    def assign_edge(self, node1: Node, node2: Node, edge: Edge) -> None:
         """Update the edge data between two existing nodes.
 
         Args:
@@ -261,7 +257,7 @@ class UndirectedGraph(Generic[_Node, _Edge]):
         self._adjacency_list[node1][node2] = edge
         self._adjacency_list[node2][node1] = edge
 
-    def remove_edge(self, node1: _Node, node2: _Node) -> None:
+    def remove_edge(self, node1: Node, node2: Node) -> None:
         """Remove an edge between two nodes.
 
         Args:
@@ -287,7 +283,7 @@ class UndirectedGraph(Generic[_Node, _Edge]):
 
         self._count_edges -= 1
 
-    def has_edge(self, node1: _Node, node2: _Node) -> bool:
+    def has_edge(self, node1: Node, node2: Node) -> bool:
         """Check if edge exists between two nodes.
 
         Args:
@@ -324,7 +320,7 @@ class UndirectedGraph(Generic[_Node, _Edge]):
         assert self._count_edges >= 0
         return self._count_edges
 
-    def degree(self, node: _Node) -> int:
+    def degree(self, node: Node) -> int:
         """Get the degree of a node (number of edges connected to it).
 
         Args:
@@ -342,7 +338,7 @@ class UndirectedGraph(Generic[_Node, _Edge]):
 
         return len(self._adjacency_list[node])
 
-    def nodes(self) -> Iterator[_Node]:
+    def nodes(self) -> Iterator[Node]:
         """Get an iterator over all nodes in the graph.
 
         Returns:
@@ -351,21 +347,21 @@ class UndirectedGraph(Generic[_Node, _Edge]):
         """
         return iter(self._adjacency_list.keys())
 
-    def edges(self) -> Iterator[Tuple[_Node, _Node, _Edge]]:
+    def edges(self) -> Iterator[tuple[Node, Node, Edge]]:
         """Get an iterator over all edges in the graph.
 
         Returns:
             An iterator over tuples of (node1, node2, edge_data)
 
         """
-        _seen: Set[Tuple[_Node, _Node]] = set()
+        _seen: set[tuple[Node, Node]] = set()
         for _node in self._adjacency_list.keys():
             for _neighbor in self._adjacency_list[_node]:
                 if (_node, _neighbor) not in _seen and (_neighbor, _node) not in _seen:
                     _seen.add((_node, _neighbor))
                     yield _node, _neighbor, self._adjacency_list[_node][_neighbor]
 
-    def neighbors(self, node: _Node) -> Iterator[_Node]:
+    def neighbors(self, node: Node) -> Iterator[Node]:
         """Get an iterator over the neighbors of a node.
 
         Args:

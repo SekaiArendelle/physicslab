@@ -5,12 +5,9 @@ import json
 import pathlib
 import tempfile
 import unittest
-
 from unittest import mock
 
-from physicslab import quantum_physics
-from physicslab import web
-
+from physicslab import quantum_physics, web
 
 # Source indexes of the forward ShiftRows transform in Rijndael's
 # column-major state (row *r* is shifted left by *r* columns).

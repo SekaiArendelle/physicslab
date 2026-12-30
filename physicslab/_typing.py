@@ -1,30 +1,8 @@
-"""Shared typing aliases and TypedDict definitions used across physicslab."""
+"""Project-specific aliases and serialized circuit element data."""
 
-# Python >= 3.14 provides everything that ``typing_extensions`` used to
-# backport for older interpreters (``Self``, ``TypeAlias``, ``TypedDict``,
-# ...), so the backport import is no longer needed.
-from typing import (
-    Any as Any,
-    Awaitable as Awaitable,
-    Callable as Callable,
-    Dict as Dict,
-    Generator as Generator,
-    Iterator as Iterator,
-    List as List,
-    NoReturn as NoReturn,
-    Optional as Optional,
-    Self as Self,
-    Set as Set,
-    Tuple as Tuple,
-    Type as Type,
-    TypeAlias as TypeAlias,
-    TypedDict,
-    Union as Union,
-    cast as cast,
-    final as final,
-)
+from typing import Any, TypedDict
 
-num_type: TypeAlias = Union[int, float]
+type num_type = int | float
 
 
 class CircuitElementData(TypedDict):
@@ -34,11 +12,11 @@ class CircuitElementData(TypedDict):
     IsBroken: bool
     IsLocked: bool
     Identifier: str
-    Properties: Dict[Any, Any]
-    Statistics: Dict[Any, Any]
+    Properties: dict[Any, Any]
+    Statistics: dict[Any, Any]
     Position: str
     Rotation: str
     DiagramCached: bool
-    DiagramPosition: Dict[Any, Any]
+    DiagramPosition: dict[Any, Any]
     DiagramRotation: int
-    Label: Optional[str]
+    Label: str | None

@@ -9,9 +9,10 @@ a Condition-based status event work on every platform.
 """
 
 import queue
-from threading import Thread, Condition
+from collections.abc import Callable
 from enum import Enum, unique
-from physicslab._typing import List, Callable, Self, Any, Optional, Union, Type
+from threading import Condition, Thread
+from typing import Any, Self
 
 
 class CanceledError(Exception):
@@ -74,7 +75,7 @@ class _Task:
         self.args = args
         self.kwargs = kwargs
         self.res: Any = None
-        self.exception: Optional[Exception] = None
+        self.exception: Exception | None = None
         self.status_event: _StatusEvent = _StatusEvent()
 
     def has_result(self) -> bool:
@@ -111,10 +112,10 @@ class ThreadPool:
             raise ValueError
 
         self.max_workers = max_workers
-        self.task_queue: queue.SimpleQueue[Union[_Task, Type[_EndOfQueue]]] = (
+        self.task_queue: queue.SimpleQueue[_Task | type[_EndOfQueue]] = (
             queue.SimpleQueue()
         )
-        self.threads: List[Thread] = []
+        self.threads: list[Thread] = []
 
     def _office(self) -> None:
         """Worker loop for processing tasks."""

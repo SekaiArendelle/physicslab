@@ -1,9 +1,11 @@
 """Celestial body classes for all planet, star, moon, and exotic object types."""
 
 import uuid
-from ._base import CelestialBase
+from typing import final
+
 from physicslab import coordinate_system
-from physicslab._typing import final, Optional
+
+from ._base import CelestialBase
 
 
 class Mercury(CelestialBase):
@@ -16,7 +18,7 @@ class Mercury(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -89,7 +91,7 @@ class Venus(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -162,7 +164,7 @@ class Earth(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -235,7 +237,7 @@ class Mars(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -308,7 +310,7 @@ class Jupiter(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -381,7 +383,7 @@ class Saturn(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -454,7 +456,7 @@ class Uranus(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -527,7 +529,7 @@ class Neptune(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -600,7 +602,7 @@ class Pluto(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -673,7 +675,7 @@ class Sun(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -746,7 +748,7 @@ class BlueGiant(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -819,7 +821,7 @@ class RedGiant(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -892,7 +894,7 @@ class RedDwarf(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -965,7 +967,7 @@ class WhiteDwarf(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -1038,7 +1040,7 @@ class Blackhole(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -1111,7 +1113,7 @@ class FantasyStar(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -1184,7 +1186,7 @@ class Moon(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -1257,7 +1259,7 @@ class ChocolateBall(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -1330,7 +1332,7 @@ class Continential(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -1403,7 +1405,7 @@ class Arctic(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -1476,7 +1478,7 @@ class Arid(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -1549,7 +1551,7 @@ class Barren(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -1622,7 +1624,7 @@ class Desert(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -1695,7 +1697,7 @@ class Jungle(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -1768,7 +1770,7 @@ class Toxic(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -1841,7 +1843,7 @@ class Lava(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -1914,7 +1916,7 @@ class Ocean(CelestialBase):
         acceleration: coordinate_system.Acceleration = coordinate_system.Acceleration(
             0, 0, 0
         ),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())

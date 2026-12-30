@@ -7,15 +7,15 @@ This file provides support for multi-threaded style API calls
 import asyncio
 import json
 import pathlib
+from collections.abc import Awaitable, Callable
 
 from physicslab import enums, errors, quantum_physics
-from physicslab._typing import Awaitable, Callable, List, Optional
 from physicslab.enums import Category, Tag
 
 from . import _request
 
 
-def _serialize_token(token: Optional[str]) -> str:
+def _serialize_token(token: str | None) -> str:
     if isinstance(token, str):
         return token
     elif token is None:
@@ -153,18 +153,18 @@ async def async_get_avatar(
 class User:
     """This class only provides blocking API."""
 
-    token: Optional[str]
+    token: str | None
     auth_code: str
     # True: Account bound; False: Account not bound, anonymous login
     is_binded: bool
     # Hardware fingerprint
-    device_token: Optional[str]
+    device_token: str | None
     # Account ID
     user_id: str
     # Nickname
-    nickname: Optional[str]
+    nickname: str | None
     # Signature
-    signature: Optional[str]
+    signature: str | None
     # Gold coin amount
     gold: int
     # User level
@@ -178,13 +178,13 @@ class User:
 
     def __init__(
         self,
-        token: Optional[str],
+        token: str | None,
         auth_code: str,
         is_binded: bool,
-        device_token: Optional[str],
+        device_token: str | None,
         user_id: str,
-        nickname: Optional[str],
-        signature: Optional[str],
+        nickname: str | None,
+        signature: str | None,
         gold: int,
         level: int,
         avatar: int,
@@ -252,14 +252,14 @@ class User:
                 f"Parameter `domain` must be of type `str`, but got value `{domain}` of type `{type(domain).__name__}`"
             )
 
-        self.token: Optional[str] = token
+        self.token: str | None = token
         self.auth_code: str = auth_code
         # True: Account bound; False: Account not bound, anonymous login
         self.is_binded: bool = is_binded
-        self.device_token: Optional[str] = device_token
+        self.device_token: str | None = device_token
         self.user_id: str = user_id
-        self.nickname: Optional[str] = nickname
-        self.signature: Optional[str] = signature
+        self.nickname: str | None = nickname
+        self.signature: str | None = signature
         self.gold: int = gold
         self.level: int = level
         self.avatar: int = avatar
@@ -301,14 +301,14 @@ class User:
     def query_experiments(
         self,
         category: Category,
-        tags: Optional[List[Tag]] = None,
-        exclude_tags: Optional[List[Tag]] = None,
-        languages: Optional[List[str]] = None,
-        exclude_languages: Optional[List[str]] = None,
-        user_id: Optional[str] = None,
+        tags: list[Tag] | None = None,
+        exclude_tags: list[Tag] | None = None,
+        languages: list[str] | None = None,
+        exclude_languages: list[str] | None = None,
+        user_id: str | None = None,
         take: int = 20,
         skip: int = 0,
-        from_skip: Optional[str] = None,
+        from_skip: str | None = None,
     ) -> dict:
         """Query experiments
 
@@ -437,14 +437,14 @@ class User:
     async def async_query_experiments(
         self,
         category: enums.Category,
-        tags: Optional[List[enums.Tag]] = None,
-        exclude_tags: Optional[List[enums.Tag]] = None,
-        languages: Optional[List[str]] = None,
-        exclude_languages: Optional[List[str]] = None,
-        user_id: Optional[str] = None,
+        tags: list[enums.Tag] | None = None,
+        exclude_tags: list[enums.Tag] | None = None,
+        languages: list[str] | None = None,
+        exclude_languages: list[str] | None = None,
+        user_id: str | None = None,
         take: int = 20,
         skip: int = 0,
-        from_skip: Optional[str] = None,
+        from_skip: str | None = None,
     ) -> Awaitable[dict]:
         """Execute the async query experiments routine."""
         return await _async_wrapper(
@@ -463,7 +463,7 @@ class User:
     def get_experiment(
         self,
         content_id: str,
-        category: Optional[Category] = None,
+        category: Category | None = None,
     ) -> dict:
         """Get experiment
 
@@ -508,7 +508,7 @@ class User:
     async def async_get_experiment(
         self,
         content_id: str,
-        category: Optional[enums.Category] = None,
+        category: enums.Category | None = None,
     ) -> Awaitable[dict]:
         """Execute the async get experiment routine."""
         return await _async_wrapper(self.get_experiment, content_id, category)
@@ -572,7 +572,7 @@ class User:
         )
 
     def remove_experiment(
-        self, summary_id: str, category: Category, reason: Optional[str] = None
+        self, summary_id: str, category: Category, reason: str | None = None
     ) -> dict:
         """Hide experiment
 
@@ -629,7 +629,7 @@ class User:
         self,
         summary_id: str,
         category: enums.Category,
-        reason: Optional[str] = None,
+        reason: str | None = None,
     ) -> Awaitable[dict]:
         """Execute the async remove experiment routine."""
         return await _async_wrapper(
@@ -641,8 +641,8 @@ class User:
         target_id: str,
         target_type: str,
         content: str,
-        reply_id: Optional[str] = None,
-        special: Optional[str] = None,
+        reply_id: str | None = None,
+        special: str | None = None,
     ) -> dict:
         """Post comment
 
@@ -743,8 +743,8 @@ class User:
         target_id: str,
         target_type: str,
         content: str,
-        reply_id: Optional[str] = None,
-        special: Optional[str] = None,
+        reply_id: str | None = None,
+        special: str | None = None,
     ) -> Awaitable[dict]:
         """Execute the async post comment routine."""
         return await _async_wrapper(
@@ -804,7 +804,7 @@ class User:
         target_type: str,
         take: int = 16,
         skip: int = 0,
-        comment_id: Optional[str] = None,
+        comment_id: str | None = None,
     ) -> dict:
         """Get comment board information
 
@@ -870,7 +870,7 @@ class User:
         target_type: str,
         take: int = 16,
         skip: int = 0,
-        comment_id: Optional[str] = None,
+        comment_id: str | None = None,
     ) -> Awaitable[dict]:
         """Execute the async get comments routine."""
         return await _async_wrapper(

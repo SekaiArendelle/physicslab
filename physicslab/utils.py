@@ -1,11 +1,11 @@
 """Utility helpers for working with Physics-Lab-AR save files."""
 
-import uuid
 import json
 import pathlib
+import uuid
 from datetime import datetime
+
 from physicslab import constant
-from physicslab._typing import Optional
 
 
 def id_to_time(id: str) -> datetime:
@@ -21,7 +21,7 @@ def generate_a_new_sav_path() -> pathlib.Path:
     ).with_suffix(".sav")
 
 
-def find_path_of_sav_name(sav_name: str) -> Optional[pathlib.Path]:
+def find_path_of_sav_name(sav_name: str) -> pathlib.Path | None:
     """Search for the ``.sav`` file whose experiment subject matches *sav_name*.
 
     Args:
@@ -50,7 +50,7 @@ def find_path_of_sav_name(sav_name: str) -> Optional[pathlib.Path]:
                 continue
         if "Summary" not in plsav_dict.keys():
             continue
-        summary_dict: Optional[dict] = plsav_dict["Summary"]
+        summary_dict: dict | None = plsav_dict["Summary"]
         if summary_dict is None:
             continue
         if "Subject" in summary_dict.keys():

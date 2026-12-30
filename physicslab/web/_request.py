@@ -18,12 +18,11 @@ import. Environment proxy settings are not implicitly consumed.
 import json
 import math
 import ssl
+from typing import Any
 from urllib.parse import urljoin, urlsplit
 
 import urllib3
 from urllib3.response import BaseHTTPResponse
-
-from physicslab._typing import Any, Dict, Optional, Union
 
 _USER_AGENT = "physicslab API client"
 _DEFAULT_TIMEOUT = 30.0
@@ -53,7 +52,7 @@ class RedirectError(urllib3.exceptions.HTTPError):
     """A redirect violated the same-origin policy or exceeded the limit."""
 
 
-def _request_headers(header: Optional[Dict[str, str]]) -> Dict[str, str]:
+def _request_headers(header: dict[str, str] | None) -> dict[str, str]:
     """Copy headers and supply a client identity without replacing custom ones."""
     if header is not None and not isinstance(header, dict):
         raise TypeError("header must be a dict or None")
@@ -78,12 +77,12 @@ def _request(
     path: str,
     *,
     method: str,
-    header: Optional[Dict[str, str]] = None,
-    body: Optional[Union[bytes, dict]] = None,
-    fields: Optional[Dict[str, Any]] = None,
+    header: dict[str, str] | None = None,
+    body: bytes | dict | None = None,
+    fields: dict[str, Any] | None = None,
     port: int = 443,
     verify: bool = True,
-    timeout: Optional[float] = _DEFAULT_TIMEOUT,
+    timeout: float | None = _DEFAULT_TIMEOUT,
     use_https: bool = True,
 ) -> bytes:
     """Send one request with bounded same-origin redirects and no error retries."""
@@ -158,7 +157,7 @@ def _request(
 
 
 def get_http(
-    domain: str, path: str, port: int = 80, timeout: Optional[float] = _DEFAULT_TIMEOUT
+    domain: str, path: str, port: int = 80, timeout: float | None = _DEFAULT_TIMEOUT
 ) -> bytes:
     """Get HTTP bytes with connect/read inactivity timeouts in seconds."""
     return _request(
@@ -171,7 +170,7 @@ def get_https(
     path: str,
     port: int = 443,
     verify: bool = True,
-    timeout: Optional[float] = _DEFAULT_TIMEOUT,
+    timeout: float | None = _DEFAULT_TIMEOUT,
 ) -> bytes:
     """Get HTTPS bytes, verifying certificates unless explicitly disabled."""
     return _request(
@@ -182,10 +181,10 @@ def get_https(
 def post_http(
     domain: str,
     path: str,
-    header: Dict[str, str],
-    body: Union[bytes, dict],
+    header: dict[str, str],
+    body: bytes | dict,
     port: int = 80,
-    timeout: Optional[float] = _DEFAULT_TIMEOUT,
+    timeout: float | None = _DEFAULT_TIMEOUT,
 ) -> dict:
     """Post HTTP bytes or JSON and decode the JSON response."""
     return json.loads(
@@ -205,11 +204,11 @@ def post_http(
 def post_https(
     domain: str,
     path: str,
-    header: Dict[str, str],
-    body: Union[bytes, dict],
+    header: dict[str, str],
+    body: bytes | dict,
     port: int = 443,
     verify: bool = True,
-    timeout: Optional[float] = _DEFAULT_TIMEOUT,
+    timeout: float | None = _DEFAULT_TIMEOUT,
 ) -> dict:
     """Post HTTPS bytes or JSON and decode the JSON response."""
     return json.loads(
@@ -229,9 +228,9 @@ def post_https(
 def post_multipart(
     domain: str,
     path: str,
-    fields: Dict[str, Any],
+    fields: dict[str, Any],
     port: int = 80,
-    timeout: Optional[float] = 60.0,
+    timeout: float | None = 60.0,
 ) -> dict:
     """Post an in-memory HTTP multipart form and decode the JSON response."""
     return json.loads(

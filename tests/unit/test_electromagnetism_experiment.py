@@ -1,24 +1,25 @@
+import inspect
 import os
 import pathlib
-import inspect
 import re
 import unittest
-from tests import _constant, support
+
 from physicslab import (
+    AngularVelocity,  # noqa: F401 - evaluated constructor reprs reference this name.
+    ElementNotExistError,
+    ExperimentNotExistError,
     Position,
     Rotation,  # noqa: F401 - evaluated constructor reprs reference this name.
     Velocity,
-    AngularVelocity,  # noqa: F401 - evaluated constructor reprs reference this name.
-    generate_a_new_sav_path,
+    crt_electromagnetism_experiment,
     find_path_of_sav_name,
+    generate_a_new_sav_path,
     load_electromagnetism_experiment_by_file_path,
     load_electromagnetism_experiment_by_sav_name,
-    crt_electromagnetism_experiment,
-    ElementNotExistError,
-    ExperimentNotExistError,
 )
 from physicslab.electromagnetism import elements
 from physicslab.electromagnetism._base import ElectromagnetismBase
+from tests import _constant, support
 
 
 class TestElectromagnetismExperiment(support.SaveDirectoryTestCase):

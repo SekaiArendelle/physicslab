@@ -1,18 +1,14 @@
 """Provide basic circuit related functionality."""
 
 import uuid
+from collections.abc import Generator
+from typing import cast, final
+
 from physicslab import coordinate_system
+from physicslab._typing import CircuitElementData, num_type
+from physicslab.enums import PDTSwitchState, SwitchState
+
 from ..base import CircuitBase, Pin
-from physicslab.enums import SwitchState, PDTSwitchState
-from physicslab._typing import (
-    Optional,
-    num_type,
-    CircuitElementData,
-    final,
-    Generator,
-    Tuple,
-    cast,
-)
 
 
 class _SwitchBase(CircuitBase):
@@ -20,9 +16,9 @@ class _SwitchBase(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -39,10 +35,10 @@ class SimpleSwitch(_SwitchBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         switch_state: SwitchState = SwitchState.OFF,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -58,7 +54,7 @@ class SimpleSwitch(_SwitchBase):
         self._black_pin = Pin(self, 1, "black")
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -137,10 +133,10 @@ class SPDTSwitch(_SwitchBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         switch_state: PDTSwitchState = PDTSwitchState.OFF,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         if identifier is None:
             identifier = str(uuid.uuid4())
@@ -151,7 +147,7 @@ class SPDTSwitch(_SwitchBase):
         self._r_pin = Pin(self, 2, "r")
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "l", cast(property, cls.l)
         yield "mid", cast(property, cls.mid)
         yield "r", cast(property, cls.r)
@@ -239,10 +235,10 @@ class DPDTSwitch(_SwitchBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         switch_state: PDTSwitchState = PDTSwitchState.OFF,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         self._l_low_pin = Pin(self, 0, "l_low")
         self._mid_low_pin = Pin(self, 1, "mid_low")
@@ -256,7 +252,7 @@ class DPDTSwitch(_SwitchBase):
         self.switch_state = switch_state
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "l_low", cast(property, cls.l_low)
         yield "mid_low", cast(property, cls.mid_low)
         yield "r_low", cast(property, cls.r_low)
@@ -358,9 +354,9 @@ class PushSwitch(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         self._red_pin = Pin(self, 0, "red")
         self._black_pin = Pin(self, 1, "black")
@@ -385,7 +381,7 @@ class PushSwitch(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -432,9 +428,9 @@ class AirSwitch(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
         switch_state: SwitchState = SwitchState.OFF,
     ) -> None:
         self._red_pin = Pin(self, 0, "red")
@@ -465,7 +461,7 @@ class AirSwitch(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -526,9 +522,9 @@ class IncandescentLamp(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         self._red_pin = Pin(self, 0, "red")
         self._black_pin = Pin(self, 1, "black")
@@ -566,7 +562,7 @@ class IncandescentLamp(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -616,9 +612,9 @@ class BatterySource(CircuitBase):
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         voltage: num_type = 1.5,
         internal_resistance: num_type = 0,
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         if not isinstance(voltage, (int, float)):
             raise TypeError(
@@ -660,7 +656,7 @@ class BatterySource(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -710,9 +706,9 @@ class StudentSource(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         self._l_pin = Pin(self, 0, "l")
         self._l_mid_pin = Pin(self, 1, "l_mid")
@@ -781,7 +777,7 @@ class StudentSource(CircuitBase):
         return 4
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "l", cast(property, cls.l)
         yield "l_mid", cast(property, cls.l_mid)
         yield "r_mid", cast(property, cls.r_mid)
@@ -820,9 +816,9 @@ class Resistor(CircuitBase):
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         resistance: num_type = 10,
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         if not isinstance(resistance, (int, float)):
             raise TypeError(
@@ -865,7 +861,7 @@ class Resistor(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -912,9 +908,9 @@ class FuseComponent(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         self._red_pin = Pin(self, 0, "red")
         self._black_pin = Pin(self, 1, "black")
@@ -951,7 +947,7 @@ class FuseComponent(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -999,9 +995,9 @@ class SlideRheostat(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         self._l_low_pin = Pin(self, 0, "l_low")
         self._r_low_pin = Pin(self, 1, "r_low")
@@ -1068,7 +1064,7 @@ class SlideRheostat(CircuitBase):
         return 4
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "l_low", cast(property, cls.l_low)
         yield "r_low", cast(property, cls.r_low)
         yield "l_up", cast(property, cls.l_up)
@@ -1105,9 +1101,9 @@ class Multimeter(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         self._red_pin = Pin(self, 0, "red")
         self._black_pin = Pin(self, 1, "black")
@@ -1139,7 +1135,7 @@ class Multimeter(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -1186,9 +1182,9 @@ class Galvanometer(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         self._l_pin = Pin(self, 0, "l")
         self._mid_pin = Pin(self, 1, "mid")
@@ -1235,7 +1231,7 @@ class Galvanometer(CircuitBase):
         return 3
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "l", cast(property, cls.l)
         yield "mid", cast(property, cls.mid)
         yield "r", cast(property, cls.r)
@@ -1267,9 +1263,9 @@ class Microammeter(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         self._l_pin = Pin(self, 0, "l")
         self._mid_pin = Pin(self, 1, "mid")
@@ -1316,7 +1312,7 @@ class Microammeter(CircuitBase):
         return 3
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "l", cast(property, cls.l)
         yield "mid", cast(property, cls.mid)
         yield "r", cast(property, cls.r)
@@ -1349,9 +1345,9 @@ class ElectricityMeter(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         self._l_pin = Pin(self, 0, "l")
         self._l_mid_pin = Pin(self, 2, "l_mid")
@@ -1399,7 +1395,7 @@ class ElectricityMeter(CircuitBase):
         return 4
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "l", cast(property, cls.l)
         yield "l_mid", cast(property, cls.l_mid)
         yield "r_mid", cast(property, cls.r_mid)
@@ -1438,9 +1434,9 @@ class ResistanceBox(CircuitBase):
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
         resistance: num_type = 10,
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         if not isinstance(resistance, (int, float)):
             raise TypeError(
@@ -1505,7 +1501,7 @@ class ResistanceBox(CircuitBase):
         return 2
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "l", cast(property, cls.l)
         yield "r", cast(property, cls.r)
 
@@ -1531,9 +1527,9 @@ class SimpleAmmeter(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         self._l_pin = Pin(self, 0, "l")
         self._mid_pin = Pin(self, 1, "mid")
@@ -1585,7 +1581,7 @@ class SimpleAmmeter(CircuitBase):
         return 3
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "l", cast(property, cls.l)
         yield "mid", cast(property, cls.mid)
         yield "r", cast(property, cls.r)
@@ -1617,9 +1613,9 @@ class SimpleVoltmeter(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
+        identifier: str | None = None,
         lock_status: bool = True,
-        label: Optional[str] = None,
+        label: str | None = None,
     ) -> None:
         self._l_pin = Pin(self, 0, "l")
         self._mid_pin = Pin(self, 1, "mid")
@@ -1670,7 +1666,7 @@ class SimpleVoltmeter(CircuitBase):
         return 3
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "l", cast(property, cls.l)
         yield "mid", cast(property, cls.mid)
         yield "r", cast(property, cls.r)

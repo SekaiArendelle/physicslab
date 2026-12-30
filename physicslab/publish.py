@@ -1,21 +1,18 @@
 """Helpers for publishing experiment objects to Physics-Lab-AR."""
 
 import copy
-import json
 import gzip
+import json
 import pathlib
 
 from physicslab import errors, quantum_physics
-from physicslab.enums import Category
-from physicslab.circuit import CircuitExperiment
 from physicslab.celestial import CelestialExperiment
+from physicslab.circuit import CircuitExperiment
 from physicslab.electromagnetism import ElectromagnetismExperiment
-from physicslab._typing import Union, Optional, Tuple, TypeAlias
-from physicslab.web import _request, User
+from physicslab.enums import Category
+from physicslab.web import User, _request
 
-_Experiment: TypeAlias = Union[
-    CircuitExperiment, CelestialExperiment, ElectromagnetismExperiment
-]
+type _Experiment = CircuitExperiment | CelestialExperiment | ElectromagnetismExperiment
 
 
 def _check_type(expe: _Experiment, user: User) -> None:
@@ -43,9 +40,9 @@ def _get_plar_version() -> int:
 def _submit_experiment(
     expe: _Experiment,
     user: User,
-    category: Optional[Category],
-    image_path: Optional[pathlib.Path],
-) -> Tuple[dict, dict]:
+    category: Category | None,
+    image_path: pathlib.Path | None,
+) -> tuple[dict, dict]:
     _check_type(expe, user)
     if not isinstance(category, (Category, type(None))):
         raise TypeError(
@@ -125,7 +122,7 @@ def upload_experiment(
     expe: _Experiment,
     user: User,
     category: Category,
-    image_path: Optional[pathlib.Path],
+    image_path: pathlib.Path | None,
 ) -> dict:
     """Publish a new experiment."""
     if not isinstance(category, Category):
@@ -165,7 +162,7 @@ def upload_experiment(
 def update_experiment(
     expe: _Experiment,
     user: User,
-    image_path: Optional[pathlib.Path] = None,
+    image_path: pathlib.Path | None = None,
 ) -> dict:
     """Update an existing experiment."""
     summary_id = expe.as_plsav_dict()["Summary"]["ID"]

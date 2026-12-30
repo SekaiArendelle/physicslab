@@ -1,20 +1,13 @@
 """Provide other circuit related functionality."""
 
 import uuid
-from physicslab import quantum_physics
-from physicslab import coordinate_system
+from collections.abc import Generator
+from typing import cast, final
+
+from physicslab import coordinate_system, quantum_physics
+from physicslab._typing import CircuitElementData, num_type
 
 from ..base import CircuitBase, Pin
-from physicslab._typing import (
-    Optional,
-    num_type,
-    CircuitElementData,
-    List,
-    Tuple,
-    final,
-    Generator,
-    cast,
-)
 
 
 class Buzzer(CircuitBase):
@@ -27,8 +20,8 @@ class Buzzer(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._red_pin = Pin(self, 0, "red")
@@ -81,7 +74,7 @@ class Buzzer(CircuitBase):
         return "嗡鸣器"
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -110,8 +103,8 @@ class SparkGap(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._red_pin = Pin(self, 0, "red")
@@ -158,7 +151,7 @@ class SparkGap(CircuitBase):
         return "火花隙"
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -187,8 +180,8 @@ class TeslaCoil(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._red_pin = Pin(self, 0, "red")
@@ -237,7 +230,7 @@ class TeslaCoil(CircuitBase):
         return "特斯拉线圈"
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -268,8 +261,8 @@ class ColorLightEmittingDiode(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._l_up_pin = Pin(self, 0, "l_up")
@@ -333,7 +326,7 @@ class ColorLightEmittingDiode(CircuitBase):
         return "彩色发光二极管"
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "l_up", cast(property, cls.l_up)
         yield "l_mid", cast(property, cls.l_mid)
         yield "l_low", cast(property, cls.l_low)
@@ -374,8 +367,8 @@ class DualLightEmittingDiode(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._red_pin = Pin(self, 0, "red")
@@ -433,7 +426,7 @@ class DualLightEmittingDiode(CircuitBase):
         return "演示发光二极管"
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -462,8 +455,8 @@ class ElectricBell(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._red_pin = Pin(self, 0, "red")
@@ -516,7 +509,7 @@ class ElectricBell(CircuitBase):
         return "电铃"
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -545,8 +538,8 @@ class MusicalBox(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._red_pin = Pin(self, 0, "red")
@@ -599,7 +592,7 @@ class MusicalBox(CircuitBase):
         return "八音盒"
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -634,8 +627,8 @@ class ResistanceLaw(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._l_low_pin = Pin(self, 0, "l_low")
@@ -722,7 +715,7 @@ class ResistanceLaw(CircuitBase):
         return "电阻定律实验"
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "l_low", cast(property, cls.l_low)
         yield "l_lowmid", cast(property, cls.l_lowmid)
         yield "l_upmid", cast(property, cls.l_upmid)
@@ -789,8 +782,8 @@ class Solenoid(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._subred_pin = Pin(self, 0, "subred")
@@ -850,7 +843,7 @@ class Solenoid(CircuitBase):
         return "通电螺线管"
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "subred", cast(property, cls.subred)
         yield "subblack", cast(property, cls.subblack)
         yield "red", cast(property, cls.red)
@@ -891,8 +884,8 @@ class ElectricFan(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation = coordinate_system.Rotation(0, 0, 180),
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        identifier: str | None = None,
+        label: str | None = None,
         lock_status: bool = True,
     ) -> None:
         self._red_pin = Pin(self, 0, "red")
@@ -957,7 +950,7 @@ class ElectricFan(CircuitBase):
         return "小电扇"
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "red", cast(property, cls.red)
         yield "black", cast(property, cls.black)
 
@@ -986,9 +979,9 @@ class SimpleInstrument(CircuitBase):
         self,
         position: coordinate_system.Position,
         rotation: coordinate_system.Rotation,
-        pitches: List[int],
-        identifier: Optional[str] = None,
-        label: Optional[str] = None,
+        pitches: list[int],
+        identifier: str | None = None,
+        label: str | None = None,
         rated_oltage: num_type = 3.0,
         volume: num_type = 1,
         bpm: int = 100,
@@ -1011,7 +1004,7 @@ class SimpleInstrument(CircuitBase):
         """
         self._i_pin = Pin(self, 0, "i")
         self._o_pin = Pin(self, 1, "o")
-        self.pitches: List[int] = pitches
+        self.pitches: list[int] = pitches
         self.rated_oltage = rated_oltage
         self.volume = volume
         self.bpm = bpm
@@ -1081,7 +1074,7 @@ class SimpleInstrument(CircuitBase):
         }
 
     @classmethod
-    def all_pins_property_iter(cls) -> Generator[Tuple[str, property], None, None]:
+    def all_pins_property_iter(cls) -> Generator[tuple[str, property]]:
         yield "i", cast(property, cls.i)
         yield "o", cast(property, cls.o)
 
@@ -1197,7 +1190,7 @@ class SimpleInstrument(CircuitBase):
         )
 
     @staticmethod
-    def str2num_pitch(pitch: str, rising_falling: Optional[bool] = None) -> int:
+    def str2num_pitch(pitch: str, rising_falling: bool | None = None) -> int:
         """Convert pitch notation to the numeric pitch value.
 
         Args:

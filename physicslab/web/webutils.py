@@ -1,11 +1,13 @@
 """Convenient iterators for traversing Physics-Lab-AR community data."""
 
 import time
+from collections.abc import Callable, Iterator
+from typing import Any
 
 import urllib3
 
 from physicslab import errors
-from physicslab._typing import Any, Callable, Dict, Iterator, List, Optional, num_type
+from physicslab._typing import num_type
 from physicslab.enums import Category, GetUserMode, Tag
 
 from . import _request
@@ -15,7 +17,7 @@ from .api import User, get_avatar
 _DEFAULT_MAX_WORKERS: int = 4
 
 
-def _run_task(max_retry: Optional[int], func: Callable, *args, **kwargs):
+def _run_task(max_retry: int | None, func: Callable, *args, **kwargs):
     """Run an iterator read with bounded exponential backoff on transient failures.
 
     ``max_retry`` counts retries after the initial call; ``None`` is unlimited.
@@ -64,7 +66,7 @@ class NotificationsIter:
         user: User,
         category_id: int,
         start_skip: int = 0,
-        max_retry: Optional[int] = 0,
+        max_retry: int | None = 0,
         max_workers: int = _DEFAULT_MAX_WORKERS,
     ) -> None:
         """Initialize a notifications iterator.
@@ -115,8 +117,8 @@ class NotificationsIter:
         self.max_retry = max_retry
         self.max_workers = max_workers
 
-    def __iter__(self) -> Iterator[Dict[str, Any]]:
-        tasks: List[_Task] = []
+    def __iter__(self) -> Iterator[dict[str, Any]]:
+        tasks: list[_Task] = []
         with ThreadPool(max_workers=self.max_workers) as executor:
             try:
                 while True:
@@ -153,14 +155,14 @@ class ExperimentsIter:
         user: User,
         category: Category,
         start_skip: int = 0,
-        from_skip: Optional[str] = None,
-        tags: Optional[List[Tag]] = None,
-        exclude_tags: Optional[List[Tag]] = None,
-        languages: Optional[List[str]] = None,
-        user_id: Optional[str] = None,
-        max_retry: Optional[int] = 0,
+        from_skip: str | None = None,
+        tags: list[Tag] | None = None,
+        exclude_tags: list[Tag] | None = None,
+        languages: list[str] | None = None,
+        user_id: str | None = None,
+        max_retry: int | None = 0,
         max_workers: int = _DEFAULT_MAX_WORKERS,
-        exclude_languages: Optional[List[str]] = None,
+        exclude_languages: list[str] | None = None,
     ) -> None:
         """Initialize an experiments iterator.
 
@@ -253,7 +255,7 @@ class ExperimentsIter:
         self.max_workers = max_workers
         self.exclude_languages = exclude_languages
 
-    def __iter__(self) -> Iterator[Dict[str, Any]]:
+    def __iter__(self) -> Iterator[dict[str, Any]]:
         while True:
             msgs = _run_task(
                 self.max_retry,
@@ -289,10 +291,10 @@ class BannedMsgIter:
         self,
         user: User,
         start_skip: int = 0,
-        start_time: Optional[num_type] = None,
-        end_time: Optional[num_type] = None,
-        user_id: Optional[str] = None,
-        max_retry: Optional[int] = 0,
+        start_time: num_type | None = None,
+        end_time: num_type | None = None,
+        user_id: str | None = None,
+        max_retry: int | None = 0,
         get_banned_template: bool = False,
         max_workers: int = _DEFAULT_MAX_WORKERS,
     ) -> None:
@@ -371,7 +373,7 @@ class BannedMsgIter:
         self.max_retry = max_retry
         self.max_workers = max_workers
 
-    def __iter__(self) -> Iterator[Dict[str, Any]]:
+    def __iter__(self) -> Iterator[dict[str, Any]]:
         for msg in NotificationsIter(
             self.user,
             category_id=5,
@@ -405,7 +407,7 @@ class CommentsIter:
         content_id: str,
         category: str = "User",
         start_time: int = 0,
-        max_retry: Optional[int] = 0,
+        max_retry: int | None = 0,
     ) -> None:
         """Initialize a comments iterator.
 
@@ -450,7 +452,7 @@ class CommentsIter:
         self.start_time = int(start_time * 1000)
         self.max_retry = max_retry
 
-    def __iter__(self) -> Iterator[Dict[str, Any]]:
+    def __iter__(self) -> Iterator[dict[str, Any]]:
         TAKE_AMOUNT: int = 20
         while True:
             comments = _run_task(
@@ -477,8 +479,8 @@ class WarnedMsgIter:
         user: User,
         user_id: str,
         start_time: num_type,
-        end_time: Optional[num_type] = None,
-        maybe_warned_message_callback: Optional[Callable] = None,
+        end_time: num_type | None = None,
+        maybe_warned_message_callback: Callable | None = None,
     ) -> None:
         """Initialize a warning-message iterator.
 
@@ -524,7 +526,7 @@ class WarnedMsgIter:
         self.end_time = end_time
         self.maybe_warned_message_callback = maybe_warned_message_callback
 
-    def __iter__(self) -> Iterator[Dict[str, Any]]:
+    def __iter__(self) -> Iterator[dict[str, Any]]:
         for comment in CommentsIter(
             self.user, content_id=self.user_id, category="User"
         ):
@@ -557,8 +559,8 @@ class RelationsIter:
         user: User,
         user_id: str,
         display_type: str = "Follower",
-        max_retry: Optional[int] = 0,
-        amount: Optional[int] = None,
+        max_retry: int | None = 0,
+        amount: int | None = None,
         query: str = "",
         max_workers: int = _DEFAULT_MAX_WORKERS,
     ) -> None:
@@ -624,9 +626,9 @@ class RelationsIter:
             self.amount = amount
         self.max_workers = max_workers
 
-    def __iter__(self) -> Iterator[Dict[str, Any]]:
+    def __iter__(self) -> Iterator[dict[str, Any]]:
         with ThreadPool(max_workers=self.max_workers) as executor:
-            tasks: List[_Task] = [
+            tasks: list[_Task] = [
                 executor.submit(
                     _run_task,
                     self.max_retry,
@@ -656,8 +658,8 @@ class AvatarsIter:
         target_id: str,
         category: str,
         size_category: str = "full",
-        max_retry: Optional[int] = 0,
-        max_img_index: Optional[int] = None,
+        max_retry: int | None = 0,
+        max_img_index: int | None = None,
         max_workers: int = _DEFAULT_MAX_WORKERS,
     ) -> None:
         """Initialize an avatar iterator.
@@ -739,7 +741,7 @@ class AvatarsIter:
 
     def __iter__(self) -> Iterator[bytes]:
         with ThreadPool(max_workers=self.max_workers) as executor:
-            tasks: List[_Task] = [
+            tasks: list[_Task] = [
                 executor.submit(
                     _run_task,
                     self.max_retry,

@@ -26,8 +26,7 @@ import io
 import os
 import platform
 import sys
-
-from physicslab._typing import final
+from typing import final
 
 if platform.system() in ("Windows", "Linux"):
     # On Windows and Linux, force UTF-8 to avoid UnicodeEncodeError from
