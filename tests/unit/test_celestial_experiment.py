@@ -1,29 +1,17 @@
 import os
-
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-LIBRARY_DIR = os.path.dirname(SCRIPT_DIR)
-
-import sys
-
-sys.path.append(SCRIPT_DIR)
-sys.path.append(LIBRARY_DIR)
-
-import _user
 import pathlib
 import inspect
 import re
 import unittest
-import _constant
+from tests import _constant, support
 from physicslab import (
     Position,
     Velocity,
     Acceleration,
     generate_a_new_sav_path,
-    Category,
     find_path_of_sav_name,
     crt_celestial_experiment,
     load_celestial_experiment_by_file_path,
-    load_celestial_experiment_from_app,
     load_celestial_experiment_by_sav_name,
     ElementNotExistError,
     ExperimentNotExistError,
@@ -32,7 +20,7 @@ from physicslab.celestial import planets
 from physicslab.celestial._base import CelestialBase
 
 
-class TestCelestialExperiment(unittest.TestCase):
+class TestCelestialExperiment(support.SaveDirectoryTestCase):
     def test_introduction_round_trip_in_summary(self):
         intro = "line1\nline2"
         with crt_celestial_experiment("intro-test") as expe:
@@ -94,13 +82,6 @@ class TestCelestialExperiment(unittest.TestCase):
     def test_load_all_element_from_exported_sav(self):
         with load_celestial_experiment_by_file_path(
             pathlib.Path(_constant.TEST_DATA_DIR) / "Export-All-Celestial-Elements.sav"
-        ) as expe:
-            self.assertTrue(expe.get_elements_count() == 27)
-            expe.save_to(pathlib.Path(os.devnull))
-
-    def test_load_from_app(self):
-        with load_celestial_experiment_from_app(
-            "677500138c54132a83289f9c", Category.Discussion, user=_user.user
         ) as expe:
             self.assertTrue(expe.get_elements_count() == 27)
             expe.save_to(pathlib.Path(os.devnull))

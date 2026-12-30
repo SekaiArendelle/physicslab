@@ -1,29 +1,17 @@
 import os
-
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-LIBRARY_DIR = os.path.dirname(SCRIPT_DIR)
-
-import sys
-
-sys.path.append(SCRIPT_DIR)
-sys.path.append(LIBRARY_DIR)
-
 import pathlib
 import inspect
 import re
 import unittest
-import _constant
-import _user
+from tests import _constant, support
 from physicslab import (
     Position,
     Rotation,
     Velocity,
     AngularVelocity,
-    Category,
     generate_a_new_sav_path,
     find_path_of_sav_name,
     load_electromagnetism_experiment_by_file_path,
-    load_electromagnetism_experiment_from_app,
     load_electromagnetism_experiment_by_sav_name,
     crt_electromagnetism_experiment,
     ElementNotExistError,
@@ -33,7 +21,7 @@ from physicslab.electromagnetism import elements
 from physicslab.electromagnetism._base import ElectromagnetismBase
 
 
-class TestElectromagnetismExperiment(unittest.TestCase):
+class TestElectromagnetismExperiment(support.SaveDirectoryTestCase):
     def test_introduction_round_trip_in_summary(self):
         intro = "line1\nline2"
         with crt_electromagnetism_experiment("intro-test") as expe:
@@ -86,12 +74,6 @@ class TestElectromagnetismExperiment(unittest.TestCase):
             "__test_load_electromagnetism_experiment_by_sav_name__"
         )
         filepath.unlink()
-
-    def test_load_electromagnetism_experiment_from_app(self):
-        with load_electromagnetism_experiment_from_app(
-            "67750037c45f930f41ccee02", Category.Discussion, _user.user
-        ) as expe:
-            self.assertEqual(expe.get_elements_count(), 7)
 
     def test_merge(self):
         with crt_electromagnetism_experiment(None) as expe:

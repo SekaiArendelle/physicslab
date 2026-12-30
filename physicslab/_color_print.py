@@ -21,12 +21,13 @@ Usage:
 
 """
 
-import platform
-from physicslab._typing import final
-
 # Set terminal encoding to UTF-8.
 import io
+import os
+import platform
 import sys
+
+from physicslab._typing import final
 
 if platform.system() in ("Windows", "Linux"):
     # On Windows and Linux, force UTF-8 to avoid UnicodeEncodeError from
@@ -99,7 +100,9 @@ class _Color:
     @final
     def cprint(self, file):
         """Print this colored message to *file* using the appropriate color API."""
-        if _USE_WIN32_COLOR_API:
+        if os.environ.get("NO_COLOR"):
+            print(self.msg, end="", file=file)
+        elif _USE_WIN32_COLOR_API:
             import ctypes
 
             # Temporarily change terminal text attributes.
@@ -198,6 +201,8 @@ class White(_Color):
 
 def cprint(*args, end="\n", file=sys.stdout) -> None:
     """Print colored and plain objects to *file*, similar to the built-in ``print``.
+
+    Set NO_COLOR to any non-empty value to disable colors.
 
     Args:
         *args: Objects to print. ``_Color`` instances are printed with ANSI/Win32

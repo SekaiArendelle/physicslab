@@ -1,31 +1,19 @@
 import os
-
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-LIBRARY_DIR = os.path.dirname(SCRIPT_DIR)
-
-import sys
-
-sys.path.append(SCRIPT_DIR)
-sys.path.append(LIBRARY_DIR)
-
 import pathlib
 import inspect
 import re
 import unittest
 
-import _user
-import _constant
+from tests import _constant, support
 
 from physicslab import (
     Position,
     Rotation,
     ColorOfWire,
     generate_a_new_sav_path,
-    Category,
     crt_circuit_experiment,
     load_circuit_experiment_by_file_path,
     load_circuit_experiment_by_sav_name,
-    load_circuit_experiment_from_app,
     find_path_of_sav_name,
     ElementExistError,
     ElementNotExistError,
@@ -36,7 +24,7 @@ from physicslab.circuit.base import CircuitBase
 from physicslab.enums import SwitchState, PDTSwitchState, Tag
 
 
-class TestCircuitExperiment(unittest.TestCase):
+class TestCircuitExperiment(support.SaveDirectoryTestCase):
     def test_tags_round_trip_in_summary(self):
         with crt_circuit_experiment("tags-test") as expe:
             expe.tags = {Tag.FunExperiment, Tag.FunExperiment}
@@ -149,13 +137,6 @@ class TestCircuitExperiment(unittest.TestCase):
 
                 self.assertEqual(expe2.get_elements_count(), 3)
                 self.assertEqual(expe2.get_wires_count(), 1)
-
-    def test_load_from_app(self):
-        with load_circuit_experiment_from_app(
-            "6774ffb4c45f930f41ccedf8", Category.Discussion, user=_user.user
-        ) as expe:
-            self.assertEqual(expe.get_elements_count(), 91)
-            expe.save_to(pathlib.Path(os.devnull))
 
     def test_load_element_twice(self):
         with crt_circuit_experiment(None) as expe:

@@ -4,17 +4,15 @@ This file provides support for multi-threaded style API calls
 
 """
 
-import json
 import asyncio
+import json
 import pathlib
 
-from . import _request
+from physicslab import enums, errors, quantum_physics
+from physicslab._typing import Awaitable, Callable, List, Optional
+from physicslab.enums import Category, Tag
 
-from physicslab import quantum_physics
-from physicslab import enums
-from physicslab import errors
-from physicslab.enums import Tag, Category
-from physicslab._typing import Optional, List, Callable, Awaitable
+from . import _request
 
 
 def _serialize_token(token: Optional[str]) -> str:
@@ -36,7 +34,7 @@ def _check_response_json(response: dict) -> dict:
     if status_code == 200:
         return response
     raise errors.ResponseFail(
-        response["code"],
+        status_code,
         f"Physics-Lab-AR's server returned error code {status_code}: {response['Message']}",
     )
 
@@ -123,17 +121,22 @@ def get_avatar(
         f"/{target_id[0:4]}/{target_id[4:6]}/{target_id[6:8]}/{target_id[8:]}/{index}.jpg!{size_category}"
     )
 
-    if usehttps:
-        content = _request.get_https(
-            "physics-static-cn.turtlesim.com",
-            avatar_path,
-            port=port,
-            verify=False,
-        )
-    else:
-        content = _request.get_http(
-            "physics-static-cn.turtlesim.com", avatar_path, port=port
-        )
+    try:
+        if usehttps:
+            content = _request.get_https(
+                "physics-static-cn.turtlesim.com",
+                avatar_path,
+                port=port,
+                verify=False,
+            )
+        else:
+            content = _request.get_http(
+                "physics-static-cn.turtlesim.com", avatar_path, port=port
+            )
+    except _request.HTTPStatusError as exc:
+        if exc.status == 404 or b"<Error>" in exc.body:
+            raise IndexError("avatar not found") from exc
+        raise
 
     if b"<Error>" in content:
         raise IndexError("avatar not found")

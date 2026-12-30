@@ -1,55 +1,63 @@
 """Convenient iterators for traversing Physics-Lab-AR community data."""
 
 import time
+
 import urllib3
 
-from .api import User, get_avatar
-from ._threadpool import ThreadPool, _Task
 from physicslab import errors
-from physicslab.enums import Category, Tag, GetUserMode
 from physicslab._typing import Any, Callable, Dict, Iterator, List, Optional, num_type
+from physicslab.enums import Category, GetUserMode, Tag
+
+from . import _request
+from ._threadpool import ThreadPool, _Task
+from .api import User, get_avatar
 
 _DEFAULT_MAX_WORKERS: int = 4
 
 
 def _run_task(max_retry: Optional[int], func: Callable, *args, **kwargs):
-    """Run ``func`` until success or until retry policy is exhausted.
+    """Run an iterator read with bounded exponential backoff on transient failures.
 
-    Args:
-        max_retry: Maximum retry count (>= 0). ``None`` means unlimited retries.
+    ``max_retry`` counts retries after the initial call; ``None`` is unlimited.
+    Permanent HTTP errors, TLS failures, redirect-policy errors, and business
+    errors propagate immediately. Transport helpers themselves never retry.
 
     """
     assert (max_retry is None or max_retry >= 0) and callable(func)
-
-    if max_retry is None:
-        while True:
-            try:
-                return func(*args, **kwargs)
-            except (
-                TimeoutError,
-                ConnectionError,
-                urllib3.exceptions.HTTPError,
-            ):
-                continue
-    else:
-        if max_retry == 0:
+    retries = 0
+    while True:
+        try:
             return func(*args, **kwargs)
-        for _ in range(max_retry + 1):
-            try:
-                return func(*args, **kwargs)
-            except (
-                TimeoutError,
-                ConnectionError,
-                urllib3.exceptions.HTTPError,
-            ):
-                continue
-        raise errors.MaxRetryError("max retry reached")
+        except (
+            TimeoutError,
+            ConnectionError,
+            urllib3.exceptions.HTTPError,
+        ) as exc:
+            transient = isinstance(
+                exc,
+                (
+                    TimeoutError,
+                    ConnectionError,
+                    urllib3.exceptions.TimeoutError,
+                    urllib3.exceptions.ProtocolError,
+                    urllib3.exceptions.NewConnectionError,
+                    urllib3.exceptions.EmptyPoolError,
+                ),
+            )
+            if isinstance(exc, _request.HTTPStatusError):
+                transient = exc.status in (429, 500, 502, 503, 504)
+            if not transient or max_retry == 0:
+                raise
+            if max_retry is not None and retries >= max_retry:
+                raise errors.MaxRetryError("max retry reached") from exc
+            time.sleep(min(0.25 * 2 ** min(retries, 4), 4.0))
+            retries += 1
 
 
 class NotificationsIter:
     """Iterate messages from the notifications page."""
 
-    TAKE_AMOUNT: int = -101
+    TAKE_AMOUNT: int = 20
 
     def __init__(
         self,
@@ -110,35 +118,35 @@ class NotificationsIter:
     def __iter__(self) -> Iterator[Dict[str, Any]]:
         tasks: List[_Task] = []
         with ThreadPool(max_workers=self.max_workers) as executor:
-            while True:
-                # Avoid too many queued tasks so shutdown can complete quickly.
-                if len(tasks) < 2500:
-                    tasks.append(
-                        executor.submit(
-                            _run_task,
-                            self.max_retry,
-                            self.user.get_messages,
-                            category_id=self.category_id,
-                            skip=self.start_skip,
-                            take=self.TAKE_AMOUNT,
-                            no_templates=True,
+            try:
+                while True:
+                    # Keep speculative pagination bounded by the worker count.
+                    while len(tasks) < self.max_workers:
+                        tasks.append(
+                            executor.submit(
+                                _run_task,
+                                self.max_retry,
+                                self.user.get_messages,
+                                category_id=self.category_id,
+                                skip=self.start_skip,
+                                take=self.TAKE_AMOUNT,
+                                no_templates=True,
+                            )
                         )
-                    )
-                    self.start_skip += abs(self.TAKE_AMOUNT)
+                        self.start_skip += self.TAKE_AMOUNT
 
-                if tasks[0].has_result():
                     msgs = tasks.pop(0).result()["Data"]["Messages"]
                     yield from msgs
-                    if len(msgs) < abs(self.TAKE_AMOUNT):
-                        executor.cancel_all_pending_tasks()
+                    if len(msgs) < self.TAKE_AMOUNT:
                         break
+            finally:
+                executor.cancel_all_pending_tasks()
 
 
 class ExperimentsIter:
     """Iterate experiments from the community feed."""
 
-    # Uses current backend behavior to request more items per page.
-    TAKE_AMOUNT: int = -101
+    TAKE_AMOUNT: int = 20
 
     def __init__(
         self,
@@ -260,7 +268,9 @@ class ExperimentsIter:
                 skip=self.start_skip,
                 from_skip=self.from_skip,
             )["Data"]["$values"]
-            self.start_skip += abs(self.TAKE_AMOUNT)
+            if not msgs:
+                break
+            self.start_skip += self.TAKE_AMOUNT
             self.from_skip = msgs[-1]["ID"]
             yield from msgs
             if len(msgs) < abs(self.TAKE_AMOUNT):
@@ -540,8 +550,7 @@ class WarnedMsgIter:
 class RelationsIter:
     """Iterate followers or followings for a user."""
 
-    # Uses current backend behavior to request more items per page.
-    TAKE_AMOUNT = -101
+    TAKE_AMOUNT = 20
 
     def __init__(
         self,
