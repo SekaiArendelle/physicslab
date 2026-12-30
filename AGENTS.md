@@ -1,64 +1,82 @@
 # AGENTS.md — Developer Guide for `physicslab`
 
-This file is the entry point for AI coding agents. It contains the development workflow, build/test commands, and coding conventions.
+Python library for Quantum-Physics experiments and community APIs.
+
+## Reference
+
+| Area | Entry point |
+|---|---|
+| Circuit / celestial / electromagnetism experiments | `physicslab/circuit/`, `physicslab/celestial/`, `physicslab/electromagnetism/` |
+| Community APIs, iterators, thread pool | `physicslab/web/` |
+| Publishing | `physicslab/publish.py` |
+| Local app integration | `physicslab/quantum_physics.py` |
+| Tests and CI | [tests/](./tests/), [test workflow](./.github/workflows/test.yml) |
+| Dependencies and tooling | [pyproject.toml](./pyproject.toml), `uv.lock` |
+| User documentation | [docs/](./docs/), `mkdocs.yml` |
 
 ## Mandatory rules
 
-- **Do NOT run git write operations without explicit human instruction.** An agent must not run `git add`, `git commit`, `git push`, open a **Pull Request**, open an **Issue**, or perform any other write operation to the repository or remote unless the human explicitly asks for it.
-- After changing code, run formatting and tests (commands below).
+- **Git writes require explicit human instruction.** Do not stage, commit, push, create branches, open PRs/issues, or perform other Git/remote writes without it.
+- **The index is human-owned shared state.** Leave unexpected staged changes alone and report them. Before an authorized commit, inspect staged and unstaged changes; include only authorized content.
+- **Report incorrect premises or harmful approaches.** Give evidence and propose a correction rather than silently complying or changing the task.
+- Never expose or commit credentials. Prefer mocks or anonymous reads; do not use personal credentials or perform remote mutations without authorization.
 
-## Development environment
+## Environment and commands
 
-- Python 3.14+
-- [uv](https://docs.astral.sh/uv/) for dependency management and building
-
-Install dependencies (creates `.venv` automatically):
+Use Python 3.14+ and [uv](https://docs.astral.sh/uv/), from the repository root:
 
 ```sh
 uv sync
+uv build                         # dist/
+uv run mkdocs build              # site/
+uv run mkdocs serve              # http://127.0.0.1:8000
 ```
 
-## Quick commands (run from repository root)
+## Workflow
 
-### Run tests
+1. Read the relevant implementation, callers, and tests.
+2. Make focused changes; add regression tests for behavior changes.
+3. Format changed Python files, not the whole tree:
+   ```sh
+   uv run ruff format <changed-python-files>
+   uv run ruff format --check <changed-python-files>
+   ```
+4. Run affected tests, then the full suite before delivery. Follow the validation limits below.
+5. Independently review substantive changes when a subagent is available.
+6. Inspect the final diff; report changes, exact checks/results, and anything unverified. Git writes remain subject to authorization.
 
-Full suite (includes network calls, slow):
+## Tests and static analysis
+
+### Full suite
 
 ```sh
 uv run coverage run -m unittest tests -v
-```
-
-Fast path — skip network-dependent tests (when changes don't touch web/network code):
-
-```sh
-uv run coverage run -m unittest tests.test_celestial_experiment tests.test_circuit_experiment tests.test_electromagnetism_experiment tests.test_utils -v
-```
-
-This skips `test_pl_web` and the `test_load_from_app` methods in each experiment module. CI will run the full suite.
-
-### View coverage report
-
-```sh
 uv run coverage report
 ```
 
-### Build package
+This includes live network tests. Historical scans can take more than ten minutes and grow with server data; allow sufficient time.
+
+### Focused checks
+
+Offline transport and iterator regressions:
 
 ```sh
-uv build
+uv run python -m unittest discover -s tests -p test_web_regressions.py -v
+uv run python -m unittest discover -s tests -p test_web_iterators.py -v
 ```
 
-Outputs `.tar.gz` and `.whl` to `dist/`.
-
-### Code formatting
+These do **not** cover all local functionality. Module/case selection is available, but is not necessarily offline:
 
 ```sh
-uv format
+uv run python -m unittest tests.test_celestial_experiment -v
+uv run python -m unittest tests.test_celestial_experiment.TestCelestialExperiment.test_merge -v
 ```
 
-### Run lint
+- `tests/__init__.py` imports network tests and their login fixture; importing `tests.*` may authenticate. Selecting experiment modules also runs their app-download tests. There is currently no documented complete offline runner.
+- Network, auth, pagination, and iterator changes require affected offline regressions **and** the full live suite. If credentials, connectivity, or time prevent completion, report that limit; do not silently skip failures or weaken assertions.
+- Distinguish offline/mocked checks from live integration checks. Report timeouts, failures, and unrun checks explicitly; partial success is not a full pass. CI is not a substitute for reporting local validation gaps.
 
-Lint tools are in the `dev` dependency group of `pyproject.toml` and are installed by `uv sync`.
+### Static analysis
 
 ```sh
 uv run mypy physicslab
@@ -66,74 +84,52 @@ uv run ruff check physicslab tests
 uv run ruff format --check physicslab tests
 ```
 
-Notes:
-- `mypy` analyzes the package targeting `python_version = "3.14"` (see `[tool.mypy]` in `pyproject.toml`).
-- `ruff` uses its default rule set, pinned via the `ruff` version range in the dev group.
-- The lint scope is `physicslab tests` on purpose, so markdown files such as `README.md` and `docs/*.md` are not reformatted by ruff.
-- The tree is not lint-clean yet; fixing the reported findings is a separate effort, so lint is not part of the mandatory workflow until it passes.
+Tools are installed by `uv sync`; versions and project settings are in `pyproject.toml`. Ruff may inherit parent configuration. The tree is not lint-clean: avoid new findings in changed code, but do not expand scope to fix unrelated debt.
 
-### Build docs
+Documentation-only changes need link/command checks and `git diff --check`, not code tests.
 
-```sh
-uv run mkdocs build
-```
+## Independent read-only review
 
-Outputs static site to `site/`.
+For substantive behavior, public API, concurrency, network/security, or refactoring changes, request an independent subagent review when available. Documentation-only, formatting-only, and obviously mechanical changes are exempt.
 
-### Preview docs
+- Provide the request, applicable rules, exact changes, and validation results; distinguish unrelated user edits.
+- The reviewer must remain read-only and check correctness, regressions, edge cases, and test gaps. Findings need severity, location, evidence, and a triggering example where practical; otherwise summarize the checked scope.
+- Validate findings, fix confirmed issues, and rerun affected tests and formatting. Repeat review for high-severity fixes or material design changes. Report unavailable review; never claim it passed.
 
-```sh
-uv run mkdocs serve
-```
-
-Opens a local server at `http://127.0.0.1:8000`.
-
-### Run a single test module
-
-```sh
-uv run python -m unittest tests.test_celestial_experiment -v
-```
-
-### Run a single test case
-
-```sh
-uv run python -m unittest tests.test_celestial_experiment.TestCelestialExperiment.test_merge -v
-```
-
-## Workflow
-
-1. **Locate** – Read the relevant module under `physicslab/` to understand what to modify.
-2. **Code** – Follow the [Coding conventions](#coding-conventions) below.
-3. **Test** – Run the full test suite, or the specific test module you changed.
-4. **Review** – After a substantive code change, verify correctness manually.
-5. **Submit** – Do NOT run any git write operations without explicit human instruction.
+Review does not replace tests; the primary agent remains responsible.
 
 ## Coding conventions
 
-- Follow existing code style in the file you are editing.
-- Use type hints where the surrounding code already uses them.
-- Keep changes focused and minimal.
-- Preserve backward compatibility unless the change intentionally updates behavior.
-- Add or update tests when behavior changes.
-- Do not introduce new external dependencies without discussion.
-- Do not commit secrets, keys, or credentials.
-
-### Comments and docstrings
-
-- All comments must be in English.
-- Describe problems objectively; do not use profanity or emotional language in comments.
-- Single-line docstrings must end with a period: `"""Description."""`.
-- Multi-line docstrings must have a blank line after the opening `"""` and before the closing `"""`:
+- Follow existing style and types; keep related declarations, helpers, and tests together.
+- Preserve compatibility unless intentionally changing behavior. Discuss new external dependencies first.
+- Deduplicate shared knowledge, not matching text; extract only when a clear contract justifies coupling.
+- Keep imports free of network side effects. Perform I/O on explicit calls and close resources reliably.
+- Comments must be in English and explain intent, constraints, or rationale rather than restating code. Use objective language.
+- One-line docstrings end with a period. Multi-line docstrings put the summary on the opening line, then a blank line before the body and before closing quotes:
 
 ```python
 def foo(bar: int) -> str:
-    """Do something with *bar*.
+    """Format *bar*.
 
     Args:
         bar: The input value.
 
     Returns:
-        A formatted string.
+        The formatted value.
 
     """
 ```
+
+## Commit messages and attribution
+
+When a commit is authorized, use `<type>(<optional-scope>): <subject>`: lowercase imperative subject, no trailing period, at most 72 columns. Use `feat`, `fix`, `refactor`, `perf`, `style`, `docs`, `test`, `build`, `ci`, `chore`, or `revert`; an optional body explains why.
+
+If model-produced code, tests, documentation, or other material is included, add one trailer per participating model:
+
+```text
+Assisted-by: <model name> [<version if known>]
+```
+
+Use the exact identity supplied by the environment; omit unknown versions, never guess. For example, Git 2.32+ supports `git commit --trailer "Assisted-by: ..."`.
+
+Do not add attribution for brainstorming, search, or review alone when no produced material is incorporated, or for entirely human-written content. `Assisted-by` is provenance metadata, not GitHub co-authorship; reserve `Co-authored-by` for human collaborators.
