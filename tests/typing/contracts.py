@@ -2,8 +2,10 @@
 
 from typing import assert_type
 
-from physicslab import Position, Resistor
+from physicslab import Earth, Position, Resistor
+from physicslab.celestial import Earth as CelestialEarth
 from physicslab.circuit import Resistor as CircuitResistor
+from physicslab.circuit.elements import Resistor as ElementResistor
 from physicslab.electromagnetism import PositiveCharge
 from physicslab.enums import GetUserMode
 from physicslab.web.api import (
@@ -21,6 +23,8 @@ def add(left: int, *, right: int) -> int:
 
 def check_facade_contracts(position: Position) -> None:
     assert_type(Resistor(position), CircuitResistor)
+    assert_type(ElementResistor(position), CircuitResistor)
+    assert_type(Earth(position), CelestialEarth)
     assert_type(PositiveCharge(position), PositiveCharge)
 
 
