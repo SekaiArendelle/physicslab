@@ -1266,14 +1266,14 @@ def load_circuit_experiment_by_sav_name(
 def load_circuit_experiment_from_app(
     content_id: str,
     category: Category,
-    user: User = anonymous_login(),
+    user: Optional[User] = None,
 ) -> CircuitExperiment:
     """Download and load a circuit experiment from Physics-Lab-AR.
 
     Args:
         content_id: The community content ID.
         category: The community content category.
-        user: Authenticated user session (defaults to anonymous login).
+        user: Authenticated session; None logs in anonymously when called.
 
     Returns:
         The loaded ``CircuitExperiment`` instance.
@@ -1291,6 +1291,8 @@ def load_circuit_experiment_from_app(
         raise TypeError(
             f"category must be of type `Category`, but got value {category} of type {type(category).__name__}`"
         )
+    if user is None:
+        user = anonymous_login()
     if not isinstance(user, User):
         raise TypeError(
             f"user must be of type `User`, but got value {user} of type {type(user).__name__}`"

@@ -1,13 +1,27 @@
 """Provide request related functionality."""
 
-import ssl
 import json
+import ssl
 import urllib.request
-from physicslab._typing import Union, Dict
+
+from physicslab._typing import Dict, Union
+
+_USER_AGENT = "physicslab API client"
+_DEFAULT_TIMEOUT = 30.0
 
 
-def get_http(domain: str, path: str, port: int = 80) -> bytes:
-    """Get http."""
+def _request_headers(header: Dict[str, str]) -> Dict[str, str]:
+    """Copy headers and add a default client identity unless one was supplied."""
+    result = dict(header)
+    if not any(name.lower() == "user-agent" for name in result):
+        result["User-Agent"] = _USER_AGENT
+    return result
+
+
+def get_http(
+    domain: str, path: str, port: int = 80, timeout: float = _DEFAULT_TIMEOUT
+) -> bytes:
+    """Get HTTP bytes with a socket timeout in seconds."""
     if not isinstance(domain, str):
         raise TypeError(
             f"Parameter domain must be of type `str`, but got value {domain} of type `{type(domain).__name__}`"
@@ -22,13 +36,19 @@ def get_http(domain: str, path: str, port: int = 80) -> bytes:
         )
 
     url = f"http://{domain}:{port}/{path}"
-    req = urllib.request.urlopen(url)
+    req = urllib.request.Request(url, headers=_request_headers({}))
+    with urllib.request.urlopen(req, timeout=timeout) as response:
+        return response.read()
 
-    return req.read()
 
-
-def get_https(domain: str, path: str, port: int = 443, verify: bool = True) -> bytes:
-    """Get https."""
+def get_https(
+    domain: str,
+    path: str,
+    port: int = 443,
+    verify: bool = True,
+    timeout: float = _DEFAULT_TIMEOUT,
+) -> bytes:
+    """Get HTTPS bytes with a socket timeout in seconds."""
     if not isinstance(domain, str):
         raise TypeError(
             f"Parameter domain must be of type `str`, but got value {domain} of type `{type(domain).__name__}`"
@@ -47,23 +67,21 @@ def get_https(domain: str, path: str, port: int = 443, verify: bool = True) -> b
         )
 
     url = f"https://{domain}:{port}/{path}"
-    if verify:
-        req = urllib.request.urlopen(url)
-    else:
-        context = ssl._create_unverified_context()
-        req = urllib.request.urlopen(url, context=context)
-
-    return req.read()
+    req = urllib.request.Request(url, headers=_request_headers({}))
+    context = None if verify else ssl._create_unverified_context()
+    with urllib.request.urlopen(req, context=context, timeout=timeout) as response:
+        return response.read()
 
 
 def post_http(
     domain: str,
     path: str,
     header: Dict[str, str],
-    body: bytes,
+    body: Union[bytes, dict],
     port: int = 80,
+    timeout: float = _DEFAULT_TIMEOUT,
 ) -> dict:
-    """Execute the post http routine."""
+    """Post HTTP data with a socket timeout in seconds and decode JSON."""
     if not isinstance(domain, str):
         raise TypeError(
             f"Parameter domain must be of type `str`, but got value {domain} of type `{type(domain).__name__}`"
@@ -91,10 +109,11 @@ def post_http(
         final_body = body
 
     url = f"http://{domain}:{port}/{path}"
-    req = urllib.request.Request(url, data=final_body, method="POST")
-    req.headers = header
+    req = urllib.request.Request(
+        url, data=final_body, headers=_request_headers(header), method="POST"
+    )
 
-    with urllib.request.urlopen(req) as response:
+    with urllib.request.urlopen(req, timeout=timeout) as response:
         if response.info().get("Content-Encoding") == "gzip":
             import gzip
 
@@ -111,8 +130,9 @@ def post_https(
     body: Union[bytes, dict],
     port: int = 443,
     verify: bool = True,
+    timeout: float = _DEFAULT_TIMEOUT,
 ) -> dict:
-    """Execute the post https routine."""
+    """Post HTTPS data with a socket timeout in seconds and decode JSON."""
     if not isinstance(domain, str):
         raise TypeError(
             f"Parameter domain must be of type `str`, but got value {domain} of type `{type(domain).__name__}`"
@@ -144,10 +164,11 @@ def post_https(
         final_body = body
 
     url = f"https://{domain}:{port}/{path}"
-    req = urllib.request.Request(url, data=final_body, method="POST")
-    req.headers = header
+    req = urllib.request.Request(
+        url, data=final_body, headers=_request_headers(header), method="POST"
+    )
 
-    with urllib.request.urlopen(req, context=context) as response:
+    with urllib.request.urlopen(req, context=context, timeout=timeout) as response:
         if response.info().get("Content-Encoding") == "gzip":
             import gzip
 

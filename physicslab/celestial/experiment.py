@@ -437,14 +437,14 @@ def load_celestial_experiment_by_sav_name(
 
 
 def load_celestial_experiment_from_app(
-    content_id: str, category: Category, user: User = anonymous_login()
+    content_id: str, category: Category, user: Optional[User] = None
 ) -> CelestialExperiment:
     """Downloads and loads a CelestialExperiment from the Physics-Lab-AR app server.
 
     Args:
         content_id: The content ID of the experiment on the server.
         category: The Category enum value for the experiment.
-        user: The User to authenticate with; defaults to anonymous login.
+        user: Authenticated session; None logs in anonymously when called.
 
     Returns:
         A CelestialExperiment populated with elements from the server.
@@ -462,6 +462,8 @@ def load_celestial_experiment_from_app(
         raise TypeError(
             f"category must be of type `Category`, but got value {category} of type {type(category).__name__}`"
         )
+    if user is None:
+        user = anonymous_login()
     if not isinstance(user, User):
         raise TypeError(
             f"user must be of type `User`, but got value {user} of type {type(user).__name__}`"
