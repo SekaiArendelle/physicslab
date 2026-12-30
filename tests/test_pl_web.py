@@ -10,7 +10,7 @@ sys.path.append(LIBRARY_DIR)
 
 import unittest
 import _user
-from datetime import datetime
+from datetime import datetime, timezone
 from physicslab import web, Tag, Category, GetUserMode
 
 
@@ -63,23 +63,31 @@ class TestWebApi(unittest.IsolatedAsyncioTestCase):
 
     async def test_notifications_msg_iter(self):
         counter = 0
-        start_timestamp = datetime(2025, 1, 1).timestamp() * 1000
-        end_timestamp = datetime(2025, 1, 2).timestamp() * 1000
+        start_timestamp = datetime(2026, 12, 29, tzinfo=timezone.utc).timestamp() * 1000
+        end_timestamp = datetime(2026, 12, 30, tzinfo=timezone.utc).timestamp() * 1000
         for msg in web.NotificationsIter(_user.user, max_retry=2, category_id=5):
-            if start_timestamp <= msg["Timestamp"] < end_timestamp:
-                counter += 1
-            elif start_timestamp > msg["Timestamp"]:
+            self.assertIsInstance(msg["Timestamp"], (int, float))
+            if msg["Timestamp"] < start_timestamp:
                 break
-        self.assertEqual(counter, 96)
+            if msg["Timestamp"] < end_timestamp:
+                self.assertIsInstance(msg["ID"], str)
+                counter += 1
+        self.assertEqual(counter, 9)
 
     async def test_banned_msg_iter(self):
         counter = 0
-        for _ in web.BannedMsgIter(
+        # Use the most recent day with a confirmed ban record.
+        start_time = datetime(2026, 12, 19, tzinfo=timezone.utc)
+        end_time = datetime(2026, 12, 20, tzinfo=timezone.utc)
+        for msg in web.BannedMsgIter(
             _user.user,
-            start_time=datetime(2025, 1, 1).timestamp(),
-            end_time=datetime(2025, 1, 16).timestamp(),
+            start_time=start_time.timestamp(),
+            end_time=end_time.timestamp(),
             max_retry=4,
         ):
+            self.assertGreaterEqual(msg["Timestamp"], start_time.timestamp() * 1000)
+            self.assertLess(msg["Timestamp"], end_time.timestamp() * 1000)
+            self.assertEqual(msg["TemplateID"], web.BannedMsgIter.banned_template["ID"])
             counter += 1
         self.assertEqual(counter, 1)
 
@@ -117,15 +125,17 @@ class TestWebApi(unittest.IsolatedAsyncioTestCase):
 
     async def test_experiments_iter(self):
         counter = 0
-        start_timestamp = datetime(2025, 1, 1).timestamp() * 1000
-        end_timestamp = datetime(2025, 1, 2).timestamp() * 1000
+        start_timestamp = datetime(2026, 12, 27, tzinfo=timezone.utc).timestamp() * 1000
+        end_timestamp = datetime(2026, 12, 28, tzinfo=timezone.utc).timestamp() * 1000
         for msg in web.ExperimentsIter(
             _user.user, category=Category.Experiment, max_retry=3
         ):
-            if start_timestamp <= msg["CreationDate"] < end_timestamp:
-                counter += 1
-            elif start_timestamp > msg["CreationDate"]:
+            self.assertIsInstance(msg["CreationDate"], (int, float))
+            if msg["CreationDate"] < start_timestamp:
                 break
+            if msg["CreationDate"] < end_timestamp:
+                self.assertIsInstance(msg["ID"], str)
+                counter += 1
         self.assertEqual(counter, 2)
 
 
