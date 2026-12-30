@@ -1,7 +1,6 @@
 import time
 from physicslab import enums
 from physicslab._typing import Optional, Set, List, Dict, Any
-from physicslab.errors import ExperimentTypeError
 from physicslab._experiment import (
     serialize_introduction,
     deserialize_introduction,

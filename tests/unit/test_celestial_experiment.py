@@ -7,7 +7,7 @@ from tests import _constant, support
 from physicslab import (
     Position,
     Velocity,
-    Acceleration,
+    Acceleration,  # noqa: F401 - evaluated constructor reprs reference this name.
     generate_a_new_sav_path,
     find_path_of_sav_name,
     crt_celestial_experiment,

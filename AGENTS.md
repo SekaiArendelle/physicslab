@@ -80,12 +80,12 @@ See [tests/README.md](./tests/README.md) for layout and fixture rules. Collectio
 ### Static analysis
 
 ```sh
-uv run mypy physicslab
+uv run pyright
 uv run ruff check physicslab tests
 uv run ruff format --check physicslab tests
 ```
 
-Tools are installed by `uv sync`; versions and project settings are in `pyproject.toml`. Ruff may inherit parent configuration. The tree is not lint-clean: avoid new findings in changed code, but do not expand scope to fix unrelated debt.
+Ruff and Pyright are development-only tools installed by `uv sync`; versions and project settings are explicit in `pyproject.toml`. CI checks lint, formatting, and types independently of live tests. Pyright checks Python 3.14 code and reports non-exhaustive matches. The small Ruff per-file exceptions preserve intentional public re-exports, electrical pin names, and manual reproductions; do not add blanket exclusions to hide new findings.
 
 Documentation-only changes need link/command checks and `git diff --check`, not code tests.
 

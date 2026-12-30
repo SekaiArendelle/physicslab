@@ -6,9 +6,9 @@ import unittest
 from tests import _constant, support
 from physicslab import (
     Position,
-    Rotation,
+    Rotation,  # noqa: F401 - evaluated constructor reprs reference this name.
     Velocity,
-    AngularVelocity,
+    AngularVelocity,  # noqa: F401 - evaluated constructor reprs reference this name.
     generate_a_new_sav_path,
     find_path_of_sav_name,
     load_electromagnetism_experiment_by_file_path,

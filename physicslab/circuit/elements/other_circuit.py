@@ -12,7 +12,6 @@ from physicslab._typing import (
     List,
     Tuple,
     final,
-    Iterator,
     Generator,
     cast,
 )

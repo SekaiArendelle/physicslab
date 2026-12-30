@@ -9,7 +9,6 @@ from physicslab._typing import (
     num_type,
     CircuitElementData,
     final,
-    Iterator,
     Generator,
     Tuple,
     cast,
