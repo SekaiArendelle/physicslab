@@ -47,34 +47,35 @@ uv run mkdocs serve              # http://127.0.0.1:8000
 
 ## Tests and static analysis
 
-### Full suite
+### Suites
+
+Run from the repository root; `-t .` preserves package-qualified imports:
 
 ```sh
-uv run coverage run -m unittest tests -v
+# Offline: local data and mocked services, no login.
+uv run coverage run -m unittest discover -s tests/unit -t . -v
+# Live: anonymous read-only integration checks; append to offline coverage.
+uv run coverage run --append -m unittest discover -s tests/integration -t . -v
 uv run coverage report
 ```
 
-This includes live network tests. Historical scans can take more than ten minutes and grow with server data; allow sufficient time.
-
-### Focused checks
-
-Offline transport and iterator regressions:
+Or run both in one command:
 
 ```sh
-uv run python -m unittest discover -s tests -p test_web_regressions.py -v
-uv run python -m unittest discover -s tests -p test_web_iterators.py -v
+uv run coverage run -m unittest discover -s tests -t . -v
 ```
 
-These do **not** cover all local functionality. Module/case selection is available, but is not necessarily offline:
+Focused module/case selection:
 
 ```sh
-uv run python -m unittest tests.test_celestial_experiment -v
-uv run python -m unittest tests.test_celestial_experiment.TestCelestialExperiment.test_merge -v
+uv run python -m unittest tests.unit.test_web_iterators -v
+uv run python -m unittest tests.unit.test_celestial_experiment.TestCelestialExperiment.test_merge -v
 ```
 
-- `tests/__init__.py` imports network tests and their login fixture; importing `tests.*` may authenticate. Selecting experiment modules also runs their app-download tests. There is currently no documented complete offline runner.
-- Network, auth, pagination, and iterator changes require affected offline regressions **and** the full live suite. If credentials, connectivity, or time prevent completion, report that limit; do not silently skip failures or weaken assertions.
-- Distinguish offline/mocked checks from live integration checks. Report timeouts, failures, and unrun checks explicitly; partial success is not a full pass. CI is not a substitute for reporting local validation gaps.
+See [tests/README.md](./tests/README.md) for layout and fixture rules. Collection must not log in, access credentials, or mutate `sys.path`; live sessions are created only during test setup. Local experiment tests isolate the app save directory.
+
+- Network, auth, pagination, and iterator changes require affected offline regressions **and** the live suite. Fixed historical windows still grow more expensive as newer data accumulates; allow sufficient time.
+- Report timeouts, failures, skips, and unrun checks explicitly. Partial/mocked success is not a full/live pass; CI does not excuse local validation gaps. Do not silently skip failures or weaken assertions.
 
 ### Static analysis
 
