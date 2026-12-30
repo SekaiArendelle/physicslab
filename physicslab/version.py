@@ -23,10 +23,6 @@ class _Version:
 
     @major.setter
     def major(self, value: int) -> None:
-        if not isinstance(value, int):
-            raise TypeError(
-                f"major version must be of type `int`, but got value {value} of type {type(value).__name__}"
-            )
         self.__major = value
 
     @property
@@ -36,10 +32,6 @@ class _Version:
 
     @minor.setter
     def minor(self, value: int) -> None:
-        if not isinstance(value, int):
-            raise TypeError(
-                f"minor version must be of type `int`, but got value {value} of type {type(value).__name__}"
-            )
         self.__minor = value
 
     @property
@@ -49,10 +41,6 @@ class _Version:
 
     @patch.setter
     def patch(self, value: int) -> None:
-        if not isinstance(value, int):
-            raise TypeError(
-                f"patch version must be of type `int`, but got value {value} of type {type(value).__name__}"
-            )
         self.__patch = value
 
     def __str__(self) -> str:

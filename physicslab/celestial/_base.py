@@ -32,11 +32,6 @@ class CelestialBase:
 
     @identifier.setter
     def identifier(self, identifier: str) -> None:
-        if not isinstance(identifier, str):
-            raise TypeError(
-                f"identifier must be of type `str`, but got value {identifier} of type {type(identifier).__name__}"
-            )
-
         self.__identifier = identifier
 
     @property
@@ -46,11 +41,6 @@ class CelestialBase:
 
     @position.setter
     def position(self, position: coordinate_system.Position) -> None:
-        if not isinstance(position, coordinate_system.Position):
-            raise TypeError(
-                f"position must be of type `Position`, but got value {position} of type {type(position).__name__}"
-            )
-
         self.__position = position
 
     @property
@@ -60,11 +50,6 @@ class CelestialBase:
 
     @velocity.setter
     def velocity(self, velocity: coordinate_system.Velocity) -> None:
-        if not isinstance(velocity, coordinate_system.Velocity):
-            raise TypeError(
-                f"velocity must be of type `Velocity`, but got value {velocity} of type {type(velocity).__name__}"
-            )
-
         self.__velocity = velocity
 
     @property
@@ -74,11 +59,6 @@ class CelestialBase:
 
     @acceleration.setter
     def acceleration(self, acceleration: coordinate_system.Acceleration) -> None:
-        if not isinstance(acceleration, coordinate_system.Acceleration):
-            raise TypeError(
-                f"acceleration must be of type `Acceleration`, but got value {acceleration} of type {type(acceleration).__name__}"
-            )
-
         self.__acceleration = acceleration
 
     @abc.abstractmethod

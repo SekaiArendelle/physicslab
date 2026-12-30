@@ -1022,8 +1022,6 @@ class SimpleInstrument(CircuitBase):
         return "简单乐器"
 
     def as_dict(self) -> CircuitElementData:
-        if not all(isinstance(a_pitch, int) for a_pitch in self.pitches):
-            raise TypeError
         if not all(0 <= a_pitch < 128 for a_pitch in self.pitches):
             raise ValueError
 
@@ -1085,10 +1083,6 @@ class SimpleInstrument(CircuitBase):
 
     @rated_oltage.setter
     def rated_oltage(self, value: num_type) -> None:
-        if not isinstance(value, (int, float)):
-            raise TypeError(
-                f"rated_oltage must be of type `int | float`, but got value {value} of type `{type(value).__name__}`"
-            )
         self.__rated_oltage = value
 
     @property
@@ -1098,10 +1092,6 @@ class SimpleInstrument(CircuitBase):
 
     @volume.setter
     def volume(self, value: num_type) -> None:
-        if not isinstance(value, (int, float)):
-            raise TypeError(
-                f"volume must be of type `int | float`, but got value {value} of type `{type(value).__name__}`"
-            )
         if not 0 <= value <= 1:
             raise ValueError(f"volume must be in range [0, 1], but got {value}")
         self.__volume = value
@@ -1113,10 +1103,6 @@ class SimpleInstrument(CircuitBase):
 
     @bpm.setter
     def bpm(self, value: int) -> None:
-        if not isinstance(value, int):
-            raise TypeError(
-                f"bpm must be of type `int`, but got value {value} of type `{type(value).__name__}`"
-            )
         if not 20 <= value <= 240:
             raise ValueError(f"bpm must be in range [20, 240], but got {value}")
         self.__bpm = value
@@ -1128,10 +1114,6 @@ class SimpleInstrument(CircuitBase):
 
     @instrument.setter
     def instrument(self, value: int) -> None:
-        if not isinstance(value, int):
-            raise TypeError(
-                f"instrument must be of type `int`, but got value {value} of type `{type(value).__name__}`"
-            )
         if not 0 <= value <= 128:
             raise ValueError(f"instrument must be in range [0, 128], but got {value}")
         self.__instrument = value
@@ -1143,10 +1125,6 @@ class SimpleInstrument(CircuitBase):
 
     @is_ideal.setter
     def is_ideal(self, value: bool) -> None:
-        if not isinstance(value, bool):
-            raise TypeError(
-                f"is_ideal must be of type `bool`, but got value {value} of type `{type(value).__name__}`"
-            )
         self.__is_ideal = value
 
     @property
@@ -1156,10 +1134,6 @@ class SimpleInstrument(CircuitBase):
 
     @is_pulse.setter
     def is_pulse(self, value: bool) -> None:
-        if not isinstance(value, bool):
-            raise TypeError(
-                f"is_pulse must be of type `bool`, but got value {value} of type `{type(value).__name__}`"
-            )
         self.__is_pulse = value
 
     @property
@@ -1205,10 +1179,6 @@ class SimpleInstrument(CircuitBase):
             Examples: ``C0=24``, ``C1=36``, ``C2=48``, ``C3=60``, ..., ``C8=120``.
 
         """
-        if not isinstance(pitch, str) or not isinstance(
-            rising_falling, (bool, type(None))
-        ):
-            raise TypeError
         if (
             len(pitch) != 2
             or pitch.upper()[0] not in "ABCDEFG"

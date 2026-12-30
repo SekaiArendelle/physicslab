@@ -113,11 +113,6 @@ class CircuitExperiment:
 
     @status_save.setter
     def status_save(self, status_save: CircuitStatusSave) -> None:
-        if not isinstance(status_save, CircuitStatusSave):
-            raise TypeError(
-                f"status_save must be of type `CircuitStatusSave`, but got value {status_save} of type {type(status_save).__name__}"
-            )
-
         self.__status_save = status_save
 
     @property
@@ -127,11 +122,6 @@ class CircuitExperiment:
 
     @camera_save.setter
     def camera_save(self, camera_save: CameraSave) -> None:
-        if not isinstance(camera_save, CameraSave):
-            raise TypeError(
-                f"camera_save must be of type `CameraSave`, but got value {camera_save} of type {type(camera_save).__name__}"
-            )
-
         self.__camera_save = camera_save
 
     @property
@@ -159,10 +149,6 @@ class CircuitExperiment:
 
     @summary.setter
     def summary(self, summary: Summary) -> None:
-        if not isinstance(summary, Summary):
-            raise TypeError(
-                f"summary must be of type `Summary`, but got value {summary} of type {type(summary).__name__}"
-            )
         self.__summary = summary
 
     def crt_a_element(self, element: CircuitBase) -> Self:
@@ -206,18 +192,6 @@ class CircuitExperiment:
         color: ColorOfWire = ColorOfWire.blue,
     ) -> Self:
         """Create a wire between *source_pin* and *target_pin* with the given *color*."""
-        if not isinstance(source_pin, Pin):
-            raise TypeError(
-                f"parameter source_pin must be of type `Pin`, but got value {source_pin} of type {type(source_pin).__name__}"
-            )
-        if not isinstance(target_pin, Pin):
-            raise TypeError(
-                f"parameter target_pin must be of type `Pin`, but got value {target_pin} of type {type(target_pin).__name__}"
-            )
-        if not isinstance(color, ColorOfWire):
-            raise TypeError(
-                f"parameter color must be of type `ColorOfWire`, but got value {color} of type {type(color).__name__}"
-            )
         if source_pin == target_pin:
             raise errors.InvalidWireError("Cannot create a wire between the same pin")
 
@@ -292,19 +266,11 @@ class CircuitExperiment:
 
     def save_to(self, path: pathlib.Path) -> None:
         """Write this experiment to *path* as a ``.plsav`` JSON file."""
-        if not isinstance(path, pathlib.Path):
-            raise TypeError(
-                f"path must be of type `Path`, but got value {path} of type {type(path).__name__}"
-            )
         with path.open("w", encoding="utf-8", newline="\n") as f:
             json.dump(self.as_plsav_dict(), f, ensure_ascii=True)
 
     def merge(self, other: CircuitExperiment) -> Self:
         """Merge all elements and wires from *other* into this experiment."""
-        if not isinstance(other, CircuitExperiment):
-            raise TypeError(
-                f"parameter other must be of type `CircuitExperiment`, but got value {other} of type {type(other).__name__}"
-            )
 
         self.status_save.append_range(other.status_save)
         return self
@@ -312,9 +278,12 @@ class CircuitExperiment:
 
 def _construct_camera_save(camera_save: str) -> CameraSave:
     camera_save_dict = json.loads(camera_save)
+    distance = camera_save_dict["Distance"]
+    if not isinstance(distance, (int, float)):
+        raise TypeError("saved camera Distance must be of type `int | float`")
     return CameraSave(
         camera_mode=CameraMode(camera_save_dict["Mode"]),
-        distance=camera_save_dict["Distance"],
+        distance=distance,
         vision_center=coordinate_system.construct_position_from_plsav_str(
             camera_save_dict["VisionCenter"]
         ),
@@ -355,9 +324,21 @@ def _dict_to_element(element_dict: dict) -> CircuitBase:
         element_dict["Rotation"]
     )
     identifier = element_dict["Identifier"]
+    if identifier is not None and not isinstance(identifier, str):
+        raise TypeError("saved element Identifier must be of type `str | None`")
     lock_status = bool(element_dict["IsLocked"])
     label = element_dict.get("Label")
+    if label is not None and not isinstance(label, str):
+        raise TypeError("saved element Label must be of type `str | None`")
     props = element_dict["Properties"]
+    numeric_fields: tuple[str, ...] = ()
+    if model_id in ("8bit Input", "8bit Display", "Eight Bit Display"):
+        numeric_fields = ("高电平", "低电平")
+    elif model_id == "Simple Instrument":
+        numeric_fields = ("额定电压", "音量")
+    for field in numeric_fields:
+        if not isinstance(props[field], (int, float)):
+            raise TypeError(f"saved property {field} must be of type `int | float`")
 
     if model_id == "555 Timer":
         return elements.NE555(position, rotation, identifier, label, lock_status)
@@ -1090,15 +1071,10 @@ def load_circuit_experiment_by_file_path(path: pathlib.Path) -> CircuitExperimen
         The loaded ``CircuitExperiment`` instance.
 
     Raises:
-        TypeError: If *path* is not a ``pathlib.Path``.
         ExperimentNotExistError: If the file does not exist.
         ExperimentTypeError: If the file does not contain a circuit experiment.
 
     """
-    if not isinstance(path, pathlib.Path):
-        raise TypeError(
-            f"path must be of type `Path`, but got value {path} of type {type(path).__name__}"
-        )
     if not path.exists() or not path.is_file():
         raise errors.ExperimentNotExistError(f'File "{path}" does not exist')
 
@@ -1208,6 +1184,9 @@ def load_circuit_experiment_by_file_path(path: pathlib.Path) -> CircuitExperimen
             multilingual=False,
         )
 
+    if summary.subject is not None and not isinstance(summary.subject, str):
+        raise TypeError("saved Subject must be of type `str | None`")
+
     if "Experiment" in plasv_dict.keys():
         status_save_dict = json.loads(plasv_dict["Experiment"]["StatusSave"])
         camera_save = _construct_camera_save(plasv_dict["Experiment"]["CameraSave"])
@@ -1279,24 +1258,11 @@ def load_circuit_experiment_from_app(
         The loaded ``CircuitExperiment`` instance.
 
     Raises:
-        TypeError: If any argument has an unexpected type.
         ExperimentTypeError: If the content is not a circuit experiment.
 
     """
-    if not isinstance(content_id, str):
-        raise TypeError(
-            f"content_id must be of type `str`, but got value {content_id} of type {type(content_id).__name__}`"
-        )
-    if not isinstance(category, Category):
-        raise TypeError(
-            f"category must be of type `Category`, but got value {category} of type {type(category).__name__}`"
-        )
     if user is None:
         user = anonymous_login()
-    if not isinstance(user, User):
-        raise TypeError(
-            f"user must be of type `User`, but got value {user} of type {type(user).__name__}`"
-        )
 
     _summary = user.get_summary(content_id, category)["Data"]
     _experiment = user.get_experiment(_summary["ContentID"])["Data"]

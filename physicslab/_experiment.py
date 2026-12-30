@@ -43,10 +43,6 @@ def serialize_tags(tags: set[enums.Tag], type_tag: str) -> list[str]:
     ``Summary.Type`` and is kept only for backward compatibility.
 
     """
-    if not isinstance(type_tag, str):
-        raise TypeError(
-            f"type_tag must be of type `str`, but got value {type_tag} of type {type(type_tag).__name__}"
-        )
     _tags = set(tags)
     return [type_tag] + sorted(tag.value for tag in _tags)
 
@@ -61,10 +57,6 @@ def construct_tags(raw_tags: list[str] | None, type_tag: str) -> set[enums.Tag]:
     dropped regardless of its value.
 
     """
-    if not isinstance(type_tag, str):
-        raise TypeError(
-            f"type_tag must be of type `str`, but got value {type_tag} of type {type(type_tag).__name__}"
-        )
     if raw_tags is None:
         return set()
     if not isinstance(raw_tags, list):

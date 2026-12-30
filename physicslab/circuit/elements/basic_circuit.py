@@ -65,10 +65,6 @@ class SimpleSwitch(_SwitchBase):
 
     @switch_state.setter
     def switch_state(self, value: SwitchState) -> None:
-        if not isinstance(value, SwitchState):
-            raise TypeError(
-                f"switch_state must be of type `SwitchState`, but got value `{value}` of type `{type(value).__name__}`"
-            )
         self._switch_state = value
 
     @property
@@ -159,10 +155,6 @@ class SPDTSwitch(_SwitchBase):
 
     @switch_state.setter
     def switch_state(self, value: PDTSwitchState) -> None:
-        if not isinstance(value, PDTSwitchState):
-            raise TypeError(
-                f"switch_state must be of type `PDTSwitchState`, but got value `{value}` of type `{type(value).__name__}`"
-            )
         self._switch_state = value
 
     @final
@@ -267,10 +259,6 @@ class DPDTSwitch(_SwitchBase):
 
     @switch_state.setter
     def switch_state(self, value: PDTSwitchState) -> None:
-        if not isinstance(value, PDTSwitchState):
-            raise TypeError(
-                f"switch_state must be of type `PDTSwitchState`, but got value `{value}` of type `{type(value).__name__}`"
-            )
         self._switch_state = value
 
     @final
@@ -472,11 +460,6 @@ class AirSwitch(CircuitBase):
 
     @switch_state.setter
     def switch_state(self, value: SwitchState) -> None:
-        if not isinstance(value, SwitchState):
-            raise TypeError(
-                f"switch_state must be of type `SwitchState`, but got value `{value}` of type `{type(value).__name__}`"
-            )
-
         self.__switch_state = value
 
     @property
@@ -616,15 +599,6 @@ class BatterySource(CircuitBase):
         lock_status: bool = True,
         label: str | None = None,
     ) -> None:
-        if not isinstance(voltage, (int, float)):
-            raise TypeError(
-                f"voltage must be of type `int | float`, but got value `{voltage}` of type `{type(voltage).__name__}`"
-            )
-        if not isinstance(internal_resistance, (int, float)):
-            raise TypeError(
-                f"internal_resistance must be of type `int | float`, but got value `{internal_resistance}` of type `{type(internal_resistance).__name__}`"
-            )
-
         self._red_pin = Pin(self, 0, "red")
         self._black_pin = Pin(self, 1, "black")
 
@@ -820,11 +794,6 @@ class Resistor(CircuitBase):
         lock_status: bool = True,
         label: str | None = None,
     ) -> None:
-        if not isinstance(resistance, (int, float)):
-            raise TypeError(
-                f"resistance must be of type `int | float`, but got value `{resistance}` of type `{type(resistance).__name__}`"
-            )
-
         self._red_pin = Pin(self, 0, "red")
         self._black_pin = Pin(self, 1, "black")
         self.resistance = resistance
@@ -1438,11 +1407,6 @@ class ResistanceBox(CircuitBase):
         lock_status: bool = True,
         label: str | None = None,
     ) -> None:
-        if not isinstance(resistance, (int, float)):
-            raise TypeError(
-                f"resistance must be of type `int | float`, but got value {resistance} of type {type(resistance).__name__}"
-            )
-
         self._l_pin = Pin(self, 0, "l")
         self._r_pin = Pin(self, 1, "r")
         self.resistance = resistance

@@ -27,18 +27,6 @@ class LogicInput(CircuitBase):
         label: str | None = None,
         lock_status: bool = True,
     ) -> None:
-        if not isinstance(high_level, (int, float)):
-            raise TypeError(
-                f"high_level must be of type `int | float`, but got value `{high_level}` of type {type(high_level).__name__}"
-            )
-        if not isinstance(low_level, (int, float)):
-            raise TypeError(
-                f"low_level must be of type `int | float`, but got value `{low_level}` of type {type(low_level).__name__}"
-            )
-        if not isinstance(output_status, bool):
-            raise TypeError(
-                f"output_status must be of type `bool`, but got value `{output_status}` of type {type(output_status).__name__}"
-            )
         if low_level > high_level:
             raise ValueError(
                 f"low_level ({low_level}) must be less than or equal to high_level ({high_level})"
@@ -120,14 +108,6 @@ class LogicOutput(CircuitBase):
         label: str | None = None,
         lock_status: bool = True,
     ) -> None:
-        if not isinstance(high_level, (int, float)):
-            raise TypeError(
-                f"high_level must be of type `int | float`, but got value `{high_level}` of type {type(high_level).__name__}"
-            )
-        if not isinstance(low_level, (int, float)):
-            raise TypeError(
-                f"low_level must be of type `int | float`, but got value `{low_level}` of type {type(low_level).__name__}"
-            )
         self.high_level: num_type = high_level
         self.low_level: num_type = low_level
         self._i_pin = InputPin(self, 0, "i")
@@ -202,14 +182,6 @@ class _2PinGate(CircuitBase):
         label: str | None,
         lock_status: bool,
     ) -> None:
-        if not isinstance(high_level, (int, float)):
-            raise TypeError(
-                f"high_level must be of type `int | float`, but got value `{high_level}` of type {type(high_level).__name__}"
-            )
-        if not isinstance(low_level, (int, float)):
-            raise TypeError(
-                f"low_level must be of type `int | float`, but got value `{low_level}` of type {type(low_level).__name__}"
-            )
         self.high_level: num_type = high_level
         self.low_level: num_type = low_level
         self._i_pin = InputPin(self, 0, "i")
@@ -391,14 +363,6 @@ class _3PinGate(CircuitBase):
         label: str | None,
         lock_status: bool,
     ) -> None:
-        if not isinstance(high_level, (int, float)):
-            raise TypeError(
-                f"high_level must be of type `int | float`, but got value `{high_level}` of type {type(high_level).__name__}"
-            )
-        if not isinstance(low_level, (int, float)):
-            raise TypeError(
-                f"low_level must be of type `int | float`, but got value `{low_level}` of type {type(low_level).__name__}"
-            )
         self.high_level: num_type = high_level
         self.low_level: num_type = low_level
         self._i_up_pin = InputPin(self, 0, "i_up")
@@ -997,14 +961,6 @@ class _BigElement(CircuitBase):
         label: str | None,
         lock_status: bool,
     ) -> None:
-        if not isinstance(high_level, (int, float)):
-            raise TypeError(
-                f"high_level must be of type `int | float`, but got value `{high_level}` of type {type(high_level).__name__}"
-            )
-        if not isinstance(low_level, (int, float)):
-            raise TypeError(
-                f"low_level must be of type `int | float`, but got value `{low_level}` of type {type(low_level).__name__}"
-            )
         self.high_level: num_type = high_level
         self.low_level: num_type = low_level
         if identifier is None:
@@ -2289,18 +2245,6 @@ class EightBitInput(CircuitBase):
         label: str | None = None,
         lock_status: bool = True,
     ) -> None:
-        if not isinstance(input_num, int):
-            raise TypeError(
-                f"input_num must be of type `int`, but got value `{input_num}` of type {type(input_num).__name__}"
-            )
-        if not isinstance(high_level, (int, float)):
-            raise TypeError(
-                f"high_level must be of type `int | float`, but got value `{high_level}` of type {type(high_level).__name__}"
-            )
-        if not isinstance(low_level, (int, float)):
-            raise TypeError(
-                f"low_level must be of type `int | float`, but got value `{low_level}` of type {type(low_level).__name__}"
-            )
         self.input_num = input_num
         self.high_level: num_type = high_level
         self.low_level: num_type = low_level
@@ -2368,10 +2312,6 @@ class EightBitInput(CircuitBase):
 
     @input_num.setter
     def input_num(self, value: int) -> None:
-        if not isinstance(value, int):
-            raise TypeError(
-                f"input_num must be of type `int`, but got value `{value}` of type {type(value).__name__}"
-            )
         if not (0 <= value <= 0xFF):
             raise ValueError(
                 f"input_num must be between 0 and 8 (inclusive), but got {value}"
@@ -2451,14 +2391,6 @@ class EightBitDisplay(CircuitBase):
         label: str | None = None,
         lock_status: bool = True,
     ) -> None:
-        if not isinstance(high_level, (int, float)):
-            raise TypeError(
-                f"high_level must be of type `int | float`, but got value `{high_level}` of type {type(high_level).__name__}"
-            )
-        if not isinstance(low_level, (int, float)):
-            raise TypeError(
-                f"low_level must be of type `int | float`, but got value `{low_level}` of type {type(low_level).__name__}"
-            )
         self.high_level: num_type = high_level
         self.low_level: num_type = low_level
         self._i_up_pin = InputPin(self, 0, "i_up")
@@ -2587,18 +2519,6 @@ class SchmittTrigger(CircuitBase):
         label: str | None = None,
         lock_status: bool = True,
     ) -> None:
-        if not isinstance(high_level, (int, float)):
-            raise TypeError(
-                f"high_level must be of type `int | float`, but got value `{high_level}` of type {type(high_level).__name__}"
-            )
-        if low_level is not None and not isinstance(low_level, (int, float)):
-            raise TypeError(
-                f"low_level must be of type `int | float`, but got value `{low_level}` of type {type(low_level).__name__}"
-            )
-        if not isinstance(inverted, bool):
-            raise TypeError(
-                f"inverted must be of type `bool`, but got value `{inverted}` of type {type(inverted).__name__}"
-            )
         self.high_level: num_type = high_level
         self.low_level: num_type = (
             low_level if low_level is not None else high_level * 0.3

@@ -18,11 +18,15 @@ import. Environment proxy settings are not implicitly consumed.
 import json
 import math
 import ssl
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urljoin, urlsplit
 
 import urllib3
 from urllib3.response import BaseHTTPResponse
+
+type JSONValue = (
+    None | bool | int | float | str | list[JSONValue] | dict[str, JSONValue]
+)
 
 _USER_AGENT = "physicslab API client"
 _DEFAULT_TIMEOUT = 30.0
@@ -39,7 +43,7 @@ _INSECURE_POOL = urllib3.PoolManager(
 class HTTPStatusError(urllib3.exceptions.HTTPError):
     """An HTTP failure with the decoded response available to business callers."""
 
-    def __init__(self, method: str, url: str, response: BaseHTTPResponse):
+    def __init__(self, method: str, url: str, response: BaseHTTPResponse) -> None:
         self.method = method
         self.url = url
         self.status = response.status
@@ -54,15 +58,13 @@ class RedirectError(urllib3.exceptions.HTTPError):
 
 def _request_headers(header: dict[str, str] | None) -> dict[str, str]:
     """Copy headers and supply a client identity without replacing custom ones."""
-    if header is not None and not isinstance(header, dict):
-        raise TypeError("header must be a dict or None")
     result = dict(header or {})
     if not any(name.lower() == "user-agent" for name in result):
         result["User-Agent"] = _USER_AGENT
     return result
 
 
-def _origin(url: str) -> tuple:
+def _origin(url: str) -> tuple[str, str | None, int]:
     """Normalize an origin for redirect comparison."""
     parsed = urlsplit(url)
     return (
@@ -76,9 +78,9 @@ def _request(
     domain: str,
     path: str,
     *,
-    method: str,
+    method: Literal["GET", "POST"],
     header: dict[str, str] | None = None,
-    body: bytes | dict | None = None,
+    body: bytes | dict[str, Any] | None = None,
     fields: dict[str, Any] | None = None,
     port: int = 443,
     verify: bool = True,
@@ -86,26 +88,17 @@ def _request(
     use_https: bool = True,
 ) -> bytes:
     """Send one request with bounded same-origin redirects and no error retries."""
-    for name, value in (("domain", domain), ("path", path), ("method", method)):
-        if not isinstance(value, str):
-            raise TypeError(f"{name} must be a str")
     if method not in ("GET", "POST"):
         raise ValueError("method must be GET or POST")
-    if not isinstance(port, int) or isinstance(port, bool):
+    if isinstance(port, bool):
         raise TypeError("port must be an int")
     if not 1 <= port <= 65535:
         raise ValueError("port must be between 1 and 65535")
-    if not isinstance(verify, bool) or not isinstance(use_https, bool):
-        raise TypeError("verify and use_https must be bools")
     if timeout is not None:
-        if isinstance(timeout, bool) or not isinstance(timeout, (int, float)):
+        if isinstance(timeout, bool):
             raise TypeError("timeout must be a number or None")
         if not math.isfinite(timeout) or timeout <= 0:
             raise ValueError("timeout must be finite and positive")
-    if body is not None and not isinstance(body, (bytes, dict)):
-        raise TypeError("body must be bytes, dict, or None")
-    if fields is not None and not isinstance(fields, dict):
-        raise TypeError("fields must be a dict or None")
     if fields is not None and body is not None:
         raise ValueError("body and fields cannot be combined")
     headers = _request_headers(header)
@@ -178,16 +171,24 @@ def get_https(
     )
 
 
+def _decode_json(data: bytes) -> dict[str, Any]:
+    """Require an object at the external JSON response boundary."""
+    value: JSONValue = json.loads(data)
+    if not isinstance(value, dict):
+        raise TypeError("Expected a JSON object response")
+    return value
+
+
 def post_http(
     domain: str,
     path: str,
     header: dict[str, str],
-    body: bytes | dict,
+    body: bytes | dict[str, Any],
     port: int = 80,
     timeout: float | None = _DEFAULT_TIMEOUT,
-) -> dict:
+) -> dict[str, Any]:
     """Post HTTP bytes or JSON and decode the JSON response."""
-    return json.loads(
+    return _decode_json(
         _request(
             domain,
             path,
@@ -205,13 +206,13 @@ def post_https(
     domain: str,
     path: str,
     header: dict[str, str],
-    body: bytes | dict,
+    body: bytes | dict[str, Any],
     port: int = 443,
     verify: bool = True,
     timeout: float | None = _DEFAULT_TIMEOUT,
-) -> dict:
+) -> dict[str, Any]:
     """Post HTTPS bytes or JSON and decode the JSON response."""
-    return json.loads(
+    return _decode_json(
         _request(
             domain,
             path,
@@ -231,9 +232,9 @@ def post_multipart(
     fields: dict[str, Any],
     port: int = 80,
     timeout: float | None = 60.0,
-) -> dict:
+) -> dict[str, Any]:
     """Post an in-memory HTTP multipart form and decode the JSON response."""
-    return json.loads(
+    return _decode_json(
         _request(
             domain,
             path,

@@ -43,14 +43,9 @@ class ElectromagnetismStatusSave:
             element: The element to add.
 
         Raises:
-            TypeError: If *element* is not an ``ElectromagnetismBase`` instance.
             ElementExistError: If an element with the same identifier already exists.
 
         """
-        if not isinstance(element, _base.ElectromagnetismBase):
-            raise TypeError(
-                f"parameter element must be of type `ElectromagnetismBase`, but got value {element} of type {type(element).__name__}"
-            )
         if element.identifier in self.id2element:
             raise errors.ElementExistError(
                 f"An element with identifier {element.identifier} already exists"
@@ -61,29 +56,17 @@ class ElectromagnetismStatusSave:
 
     def append_range(self, other: ElectromagnetismStatusSave) -> None:
         """Merge all elements from *other* into this status save."""
-        if not isinstance(other, ElectromagnetismStatusSave):
-            raise TypeError(
-                f"parameter other must be of type `ElectromagnetismStatusSave`, but got value {other} of type {type(other).__name__}"
-            )
         for element in other.elements:
             self.append_element(element)
 
     def remove_element(self, element: _base.ElectromagnetismBase) -> None:
         """Remove an element from the experiment state."""
-        if not isinstance(element, _base.ElectromagnetismBase):
-            raise TypeError(
-                f"parameter element must be of type `ElectromagnetismBase`, but got value {element} of type {type(element).__name__}"
-            )
         self.elements.remove(element)
         del self.id2element[element.identifier]
         del self.position2element[element.position]
 
     def get_element_by_index(self, index: int) -> _base.ElectromagnetismBase:
         """Return the element at position *index* in the ordered element list."""
-        if not isinstance(index, int):
-            raise TypeError(
-                f"parameter index must be of type `int`, but got value {index} of type {type(index).__name__}"
-            )
         if index >= len(self.elements) or index < -len(self.elements):
             raise errors.ElementNotExistError(
                 f"parameter index out of range, index: {index}, but elements count is {len(self.elements)}"
@@ -93,10 +76,6 @@ class ElectromagnetismStatusSave:
 
     def get_element_by_id(self, identifier: str) -> _base.ElectromagnetismBase:
         """Return the element with the given *identifier*."""
-        if not isinstance(identifier, str):
-            raise TypeError(
-                f"parameter identifier must be of type `str`, but got value {identifier} of type {type(identifier).__name__}"
-            )
         if identifier not in self.id2element:
             raise errors.ElementNotExistError(
                 f"Can't find element with identifier {identifier}"
@@ -108,10 +87,6 @@ class ElectromagnetismStatusSave:
         self, position: coordinate_system.Position
     ) -> _base.ElectromagnetismBase:
         """Return the element located at *position*."""
-        if not isinstance(position, coordinate_system.Position):
-            raise TypeError(
-                f"parameter position must be of type `Position`, but got value {position} of type {type(position).__name__}"
-            )
         if position not in self.position2element:
             raise errors.ElementNotExistError(
                 f"Can't find element with position {position}"

@@ -17,19 +17,6 @@ class Position:
     z: num_type
 
     def __init__(self, x: num_type, y: num_type, z: num_type) -> None:
-        if not isinstance(x, (int, float)):
-            raise TypeError(
-                f"Parameter `x` must be of type `int | float`, but got value `{x}` of type `{type(x).__name__}`"
-            )
-        if not isinstance(y, (int, float)):
-            raise TypeError(
-                f"Parameter `y` must be of type `int | float`, but got value `{y}` of type `{type(y).__name__}`"
-            )
-        if not isinstance(z, (int, float)):
-            raise TypeError(
-                f"Parameter `z` must be of type `int | float`, but got value `{z}` of type `{type(z).__name__}`"
-            )
-
         self.x: num_type = x
         self.y: num_type = y
         self.z: num_type = z
@@ -87,19 +74,6 @@ class Rotation:
     z: num_type
 
     def __init__(self, x: num_type, y: num_type, z: num_type) -> None:
-        if not isinstance(x, (int, float)):
-            raise TypeError(
-                f"Parameter `x` must be of type `int | float`, but got value `{x}` of type `{type(x).__name__}`"
-            )
-        if not isinstance(y, (int, float)):
-            raise TypeError(
-                f"Parameter `y` must be of type `int | float`, but got value `{y}` of type `{type(y).__name__}`"
-            )
-        if not isinstance(z, (int, float)):
-            raise TypeError(
-                f"Parameter `z` must be of type `int | float`, but got value `{z}` of type `{type(z).__name__}`"
-            )
-
         self.x: num_type = x
         self.y: num_type = y
         self.z: num_type = z
@@ -157,19 +131,6 @@ class Velocity:
     z: num_type
 
     def __init__(self, x: num_type, y: num_type, z: num_type) -> None:
-        if not isinstance(x, (int, float)):
-            raise TypeError(
-                f"Parameter `x` must be of type `int | float`, but got value `{x}` of type `{type(x).__name__}`"
-            )
-        if not isinstance(y, (int, float)):
-            raise TypeError(
-                f"Parameter `y` must be of type `int | float`, but got value `{y}` of type `{type(y).__name__}`"
-            )
-        if not isinstance(z, (int, float)):
-            raise TypeError(
-                f"Parameter `z` must be of type `int | float`, but got value `{z}` of type `{type(z).__name__}`"
-            )
-
         self.x: num_type = x
         self.y: num_type = y
         self.z: num_type = z
@@ -227,19 +188,6 @@ class AngularVelocity:
     z: num_type
 
     def __init__(self, x: num_type, y: num_type, z: num_type) -> None:
-        if not isinstance(x, (int, float)):
-            raise TypeError(
-                f"Parameter `x` must be of type `int | float`, but got value `{x}` of type `{type(x).__name__}`"
-            )
-        if not isinstance(y, (int, float)):
-            raise TypeError(
-                f"Parameter `y` must be of type `int | float`, but got value `{y}` of type `{type(y).__name__}`"
-            )
-        if not isinstance(z, (int, float)):
-            raise TypeError(
-                f"Parameter `z` must be of type `int | float`, but got value `{z}` of type `{type(z).__name__}`"
-            )
-
         self.x: num_type = x
         self.y: num_type = y
         self.z: num_type = z
@@ -299,19 +247,6 @@ class Acceleration:
     z: num_type
 
     def __init__(self, x: num_type, y: num_type, z: num_type) -> None:
-        if not isinstance(x, (int, float)):
-            raise TypeError(
-                f"Parameter `x` must be of type `int | float`, but got value `{x}` of type `{type(x).__name__}`"
-            )
-        if not isinstance(y, (int, float)):
-            raise TypeError(
-                f"Parameter `y` must be of type `int | float`, but got value `{y}` of type `{type(y).__name__}`"
-            )
-        if not isinstance(z, (int, float)):
-            raise TypeError(
-                f"Parameter `z` must be of type `int | float`, but got value `{z}` of type `{type(z).__name__}`"
-            )
-
         self.x: num_type = x
         self.y: num_type = y
         self.z: num_type = z

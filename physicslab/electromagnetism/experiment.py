@@ -110,11 +110,6 @@ class ElectromagnetismExperiment:
 
     @status_save.setter
     def status_save(self, status_save: ElectromagnetismStatusSave) -> None:
-        if not isinstance(status_save, ElectromagnetismStatusSave):
-            raise TypeError(
-                f"status_save must be of type `StatusSave`, but got value {status_save} of type {type(status_save).__name__}"
-            )
-
         self.__status_save = status_save
 
     @property
@@ -124,11 +119,6 @@ class ElectromagnetismExperiment:
 
     @camera_save.setter
     def camera_save(self, camera_save: CameraSave) -> None:
-        if not isinstance(camera_save, CameraSave):
-            raise TypeError(
-                f"camera_save must be of type `CameraSave`, but got value {camera_save} of type {type(camera_save).__name__}"
-            )
-
         self.__camera_save = camera_save
 
     @property
@@ -156,10 +146,6 @@ class ElectromagnetismExperiment:
 
     @summary.setter
     def summary(self, summary: Summary) -> None:
-        if not isinstance(summary, Summary):
-            raise TypeError(
-                f"summary must be of type `Summary`, but got value {summary} of type {type(summary).__name__}"
-            )
         self.__summary = summary
 
     def crt_a_element(self, element: ElectromagnetismBase) -> Self:
@@ -238,27 +224,22 @@ class ElectromagnetismExperiment:
 
     def save_to(self, path: pathlib.Path) -> None:
         """Write this experiment to *path* as a ``.plsav`` JSON file."""
-        if not isinstance(path, pathlib.Path):
-            raise TypeError(
-                f"path must be of type `Path`, but got value {path} of type {type(path).__name__}"
-            )
-
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             json.dump(self.as_plsav_dict(), f, ensure_ascii=True)
 
     def merge(self, other: ElectromagnetismExperiment) -> Self:
         """Merge all elements from *other* into this experiment and return ``self``."""
-        if not isinstance(other, ElectromagnetismExperiment):
-            raise TypeError(
-                f"parameter other must be of type `ElectromagnetismExperiment`, but got value {other} of type {type(other).__name__}"
-            )
-
         self.status_save.append_range(other.status_save)
 
         return self
 
 
 def _dict_to_element(element_dict: dict) -> ElectromagnetismBase:
+    if element_dict["Identifier"] is not None and not isinstance(
+        element_dict["Identifier"], str
+    ):
+        raise TypeError("saved element Identifier must be of type `str | None`")
+
     model_id = element_dict["ModelID"]
 
     if model_id == "Negative Charge":
@@ -352,15 +333,10 @@ def load_electromagnetism_experiment_by_file_path(
         The loaded ``ElectromagnetismExperiment`` instance.
 
     Raises:
-        TypeError: If *path* is not a ``pathlib.Path``.
         ExperimentNotExistError: If the file does not exist.
         ExperimentTypeError: If the file does not contain an electromagnetism experiment.
 
     """
-    if not isinstance(path, pathlib.Path):
-        raise TypeError(
-            f"path must be of type `Path`, but got value {path} of type {type(path).__name__}"
-        )
     if not path.exists() or not path.is_file():
         raise errors.ExperimentNotExistError(f'File "{path}" does not exist')
 
@@ -435,25 +411,11 @@ def load_electromagnetism_experiment_from_app(
         The loaded ``ElectromagnetismExperiment`` instance.
 
     Raises:
-        TypeError: If any argument has an unexpected type.
         ExperimentTypeError: If the content is not an electromagnetism experiment.
 
     """
-    if not isinstance(content_id, str):
-        raise TypeError(
-            f"content_id must be of type `str`, but got value {content_id} of type {type(content_id).__name__}`"
-        )
-    if not isinstance(category, Category):
-        raise TypeError(
-            f"category must be of type `Category`, but got value {category} of type {type(category).__name__}`"
-        )
     if user is None:
         user = anonymous_login()
-    if not isinstance(user, User):
-        raise TypeError(
-            f"user must be of type `User`, but got value {user} of type {type(user).__name__}`"
-        )
-
     _summary = user.get_summary(content_id, category)["Data"]
     _experiment = user.get_experiment(_summary["ContentID"])["Data"]
 

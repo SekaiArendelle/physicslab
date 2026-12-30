@@ -329,20 +329,20 @@ with (
                     "content-id", Category.Experiment
                 )
 
-    def test_invalid_arguments_fail_before_login(self):
+    def test_remote_experiment_type_is_still_validated(self):
         for module, loader in self.loaders():
-            for args in (
-                (123, Category.Experiment),
-                ("content-id", "Experiment"),
-                ("content-id", Category.Experiment, "not a user"),
+            user = mock.Mock(spec=User)
+            user.get_summary.return_value = {"Data": {"ContentID": "archive-id"}}
+            user.get_experiment.return_value = {"Data": {"Type": 99}}
+            with (
+                self.subTest(loader=loader.__name__),
+                mock.patch.object(module, "anonymous_login") as login,
+                self.assertRaises(errors.ExperimentTypeError),
             ):
-                with self.subTest(loader=loader.__name__, args=args):
-                    with (
-                        mock.patch.object(module, "anonymous_login") as login,
-                        self.assertRaises(TypeError),
-                    ):
-                        loader(*args)
-                    login.assert_not_called()
+                loader("content-id", Category.Experiment, user)
+            login.assert_not_called()
+            user.get_summary.assert_called_once_with("content-id", Category.Experiment)
+            user.get_experiment.assert_called_once_with("archive-id")
 
 
 if __name__ == "__main__":

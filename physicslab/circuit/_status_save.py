@@ -45,10 +45,6 @@ class CircuitStatusSave:
 
     def get_element_by_index(self, index: int) -> CircuitBase:
         """Return the element at position *index* in insertion order."""
-        if not isinstance(index, int):
-            raise TypeError(
-                f"parameter index must be of type `int`, but got value {index} of type {type(index).__name__}"
-            )
         if index >= len(self.elements) or index < -len(self.elements):
             raise errors.ElementNotExistError(
                 f"parameter index out of range, index: {index}, but elements count is {len(self.elements)}"
@@ -58,10 +54,6 @@ class CircuitStatusSave:
 
     def get_element_by_id(self, identifier: str) -> CircuitBase:
         """Return the element with the given *identifier*."""
-        if not isinstance(identifier, str):
-            raise TypeError(
-                f"parameter identifier must be of type `str`, but got value {identifier} of type {type(identifier).__name__}"
-            )
         if identifier not in self.id2element:
             raise errors.ElementNotExistError(
                 f"Can't find element with identifier {identifier}"
@@ -73,10 +65,6 @@ class CircuitStatusSave:
         self, position: coordinate_system.Position
     ) -> CircuitBase:
         """Return the element located at *position*."""
-        if not isinstance(position, coordinate_system.Position):
-            raise TypeError(
-                f"parameter position must be of type `Position`, but got value {position} of type {type(position).__name__}"
-            )
         if position not in self.position2element:
             raise errors.ElementNotExistError(
                 f"Can't find element with position {position}"
@@ -86,10 +74,6 @@ class CircuitStatusSave:
 
     def append_element(self, element: CircuitBase) -> None:
         """Add *element* to the experiment state."""
-        if not isinstance(element, CircuitBase):
-            raise TypeError(
-                f"parameter element must be of type `CircuitBase`, but got value {element} of type {type(element).__name__}"
-            )
         if element.identifier in self.id2element:
             raise errors.ElementExistError(
                 f"element with identifier {element.identifier} already exists"
@@ -102,18 +86,6 @@ class CircuitStatusSave:
         self, source_pin: Pin, target_pin: Pin, wire_info: WireInfo
     ) -> None:
         """Connect *source_pin* to *target_pin* with the given *wire_info*."""
-        if not isinstance(source_pin, Pin):
-            raise TypeError(
-                f"parameter source_pin must be of type `Pin`, but got value {source_pin} of type {type(source_pin).__name__}"
-            )
-        if not isinstance(target_pin, Pin):
-            raise TypeError(
-                f"parameter target_pin must be of type `Pin`, but got value {target_pin} of type {type(target_pin).__name__}"
-            )
-        if not isinstance(wire_info, WireInfo):
-            raise TypeError(
-                f"parameter wire_info must be of type `WireInfo`, but got value {wire_info} of type {type(wire_info).__name__}"
-            )
         if self.circuit_graph.has_edge(source_pin, target_pin):
             raise ValueError(
                 f"There is already a wire between source_pin {source_pin} and target_pin {target_pin}"
@@ -136,10 +108,6 @@ class CircuitStatusSave:
 
     def remove_element(self, element: CircuitBase) -> None:
         """Remove *element* and all its wires from the experiment state."""
-        if not isinstance(element, CircuitBase):
-            raise TypeError(
-                f"parameter element must be of type `CircuitBase`, but got value {element} of type {type(element).__name__}"
-            )
         self.elements.remove(element)
         del self.id2element[element.identifier]
         del self.position2element[element.position]
@@ -152,14 +120,6 @@ class CircuitStatusSave:
 
     def remove_wire(self, source_pin: Pin, target_pin: Pin) -> None:
         """Remove the wire connecting *source_pin* and *target_pin*."""
-        if not isinstance(source_pin, Pin):
-            raise TypeError(
-                f"parameter source_pin must be of type `Pin`, but got value {source_pin} of type {type(source_pin).__name__}"
-            )
-        if not isinstance(target_pin, Pin):
-            raise TypeError(
-                f"parameter target_pin must be of type `Pin`, but got value {target_pin} of type {type(target_pin).__name__}"
-            )
         if not self.circuit_graph.has_edge(source_pin, target_pin):
             raise ValueError(
                 f"There is no wire between source_pin {source_pin} and target_pin {target_pin}"
@@ -169,10 +129,6 @@ class CircuitStatusSave:
 
     def append_range(self, other: CircuitStatusSave) -> None:
         """Merge all elements and wires from *other* into this status save."""
-        if not isinstance(other, CircuitStatusSave):
-            raise TypeError(
-                f"parameter other must be of type `CircuitStatusSave`, but got value {other} of type {type(other).__name__}"
-            )
 
         for element in other.elements:
             self.append_element(element)

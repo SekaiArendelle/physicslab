@@ -86,10 +86,6 @@ class _MemsBase(CircuitBase):
 
     @ranges.setter
     def ranges(self, value: num_type) -> None:
-        if not isinstance(value, (int, float)):
-            raise TypeError(
-                f"ranges must be of type `int | float`, but got value {value} of type `{type(value).__name__}`"
-            )
         self.__ranges = value
 
     @property
@@ -99,10 +95,6 @@ class _MemsBase(CircuitBase):
 
     @shifting.setter
     def shifting(self, value: num_type) -> None:
-        if not isinstance(value, (int, float)):
-            raise TypeError(
-                f"shifting must be of type `int | float`, but got value {value} of type `{type(value).__name__}`"
-            )
         self.__shifting = value
 
     @property
@@ -112,10 +104,6 @@ class _MemsBase(CircuitBase):
 
     @response_factor.setter
     def response_factor(self, value: num_type) -> None:
-        if not isinstance(value, (int, float)):
-            raise TypeError(
-                f"response_factor must be of type `int | float`, but got value {value} of type `{type(value).__name__}`"
-            )
         self.__response_factor = value
 
 

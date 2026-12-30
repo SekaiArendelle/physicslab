@@ -132,10 +132,6 @@ class Summary:
 
     @experiment_type.setter
     def experiment_type(self, experiment_type: int) -> None:
-        if not isinstance(experiment_type, int):
-            raise TypeError(
-                f"experiment_type must be of type `int`, but got value {experiment_type} of type {type(experiment_type).__name__}"
-            )
         self.__experiment_type = experiment_type
 
     @property
@@ -144,10 +140,6 @@ class Summary:
 
     @subject.setter
     def subject(self, subject: str | None) -> None:
-        if not isinstance(subject, (str, type(None))):
-            raise TypeError(
-                f"subject must be of type `str | None`, but got value {subject} of type {type(subject).__name__}"
-            )
         self.__subject = subject
 
     @property
@@ -156,10 +148,6 @@ class Summary:
 
     @description.setter
     def description(self, description: str | None) -> None:
-        if not isinstance(description, (str, type(None))):
-            raise TypeError(
-                f"description must be of type `str | None`, but got value {description} of type {type(description).__name__}"
-            )
         self.__description = description
 
     @property
@@ -168,14 +156,6 @@ class Summary:
 
     @tags.setter
     def tags(self, tags: set[enums.Tag]) -> None:
-        if not isinstance(tags, set):
-            raise TypeError(
-                f"tags must be of type `set[Tag]`, but got value {tags} of type {type(tags).__name__}"
-            )
-        if not all(isinstance(tag, enums.Tag) for tag in tags):
-            raise TypeError(
-                f"tags must be of type `set[Tag]`, but got value {tags} of type `set` containing non-Tag elements"
-            )
         self.__tags = tags.copy()
 
     @property
@@ -184,10 +164,6 @@ class Summary:
 
     @type_tag.setter
     def type_tag(self, type_tag: str) -> None:
-        if not isinstance(type_tag, str):
-            raise TypeError(
-                f"type_tag must be of type `str`, but got value {type_tag} of type {type(type_tag).__name__}"
-            )
         self.__type_tag = type_tag
 
     @property
@@ -483,10 +459,6 @@ def construct_summary_from_plsav_dict(
     experiment_type: int,
     type_tag: str,
 ) -> Summary:
-    if not isinstance(experiment_type, int):
-        raise TypeError(
-            f"experiment_type must be of type `int`, but got value {experiment_type} of type {type(experiment_type).__name__}"
-        )
     if summary_dict is None:
         return Summary(
             experiment_type=experiment_type,
@@ -539,9 +511,15 @@ def construct_summary_from_plsav_dict(
             f"summary_dict must be of type `dict | None`, but got value {summary_dict} of type {type(summary_dict).__name__}"
         )
 
+    subject = summary_dict["Subject"]
+    if not isinstance(subject, (str, type(None))):
+        raise TypeError(
+            f"subject must be of type `str | None`, but got value {subject} of type {type(subject).__name__}"
+        )
+
     return Summary(
         experiment_type=experiment_type,
-        subject=summary_dict["Subject"],
+        subject=subject,
         description=deserialize_introduction(summary_dict["Description"]),
         tags=construct_tags(summary_dict["Tags"], type_tag=type_tag),
         type_tag=type_tag,

@@ -30,15 +30,7 @@ def find_path_of_sav_name(sav_name: str) -> pathlib.Path | None:
     Returns:
         The path to the matching save file, or ``None`` if not found.
 
-    Raises:
-        TypeError: If *sav_name* is not a string.
-
     """
-    if not isinstance(sav_name, str):
-        raise TypeError(
-            f"sav_name must be of type `str`, but got value {sav_name} of type {type(sav_name).__name__}"
-        )
-
     for file in constant.QUANTAM_PHYSICS_EXPERIMENT_DIR.glob("*.sav"):
         if not file.is_file():
             continue

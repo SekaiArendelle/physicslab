@@ -21,6 +21,7 @@ nav:
   - 首页: index.md
   - 快速开始: quick_start.md
   - Web API: web.md
+  - 类型检查与运行时校验: typing.md
   - API Reference:
       - 概览: api/index.md
       - 坐标系: api/coordinate_system.md

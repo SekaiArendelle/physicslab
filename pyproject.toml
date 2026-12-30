@@ -38,7 +38,7 @@ dev = [
 
 [tool.pyright]
 include = ["physicslab", "tests/typing"]
-strict = ["physicslab/enums.py", "physicslab/_typing.py", "physicslab/errors.py"]
+strict = ["physicslab/enums.py", "physicslab/_typing.py", "physicslab/errors.py", "physicslab/web/_request.py"]
 pythonVersion = "3.14"
 typeCheckingMode = "basic"
 reportMatchNotExhaustive = "error"

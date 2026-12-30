@@ -86,11 +86,6 @@ class _Color:
     def __init__(self, msg: str) -> None:
         if type(self) is _Color:
             raise NotImplementedError("_Color class can't be instantiated directly")
-        if not isinstance(msg, str):
-            raise TypeError(
-                f"Parameter msg must be of type `str`, but got value `{msg}` of type {type(msg).__name__}"
-            )
-
         self.msg = msg
 
     def __repr__(self) -> str:

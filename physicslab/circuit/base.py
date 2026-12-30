@@ -24,11 +24,6 @@ class CircuitBase:
         lock_status: bool,
         label: str | None,
     ) -> None:
-        if not isinstance(position, coordinate_system.Position):
-            raise TypeError(
-                f"position must be an instance of coordinate_system.Position, "
-                f"got {type(position).__name__}"
-            )
         self.position = position
         self.rotation = rotation
         self.identifier = identifier
@@ -42,10 +37,6 @@ class CircuitBase:
 
     @identifier.setter
     def identifier(self, value: str) -> None:
-        if not isinstance(value, str):
-            raise TypeError(
-                f"identifier must be of type `str`, but got value {value} of type `{type(value).__name__}`"
-            )
         self.__identifier = value
 
     @property
@@ -55,11 +46,6 @@ class CircuitBase:
 
     @rotation.setter
     def rotation(self, value: coordinate_system.Rotation) -> None:
-        if not isinstance(value, coordinate_system.Rotation):
-            raise TypeError(
-                f"rotation must be an instance of coordinate_system.Rotation, got {type(value).__name__}"
-            )
-
         self.__rotation = value
 
     @property
@@ -72,11 +58,6 @@ class CircuitBase:
         self,
         value: coordinate_system.Position,
     ) -> None:
-        if not isinstance(value, coordinate_system.Position):
-            raise TypeError(
-                f"position must be an instance of coordinate_system.Position, got {type(value).__name__}"
-            )
-
         self.__position = value
 
     @property
@@ -86,11 +67,6 @@ class CircuitBase:
 
     @lock_status.setter
     def lock_status(self, value: bool) -> None:
-        if not isinstance(value, bool):
-            raise TypeError(
-                f"lock_status must be of type `bool`, but got value {value} of type {type(value).__name__}"
-            )
-
         self.__lock_status = value
 
     @property
@@ -100,11 +76,6 @@ class CircuitBase:
 
     @label.setter
     def label(self, value: str | None) -> None:
-        if not isinstance(value, (str, type(None))):
-            raise TypeError(
-                f"label must be of type `Optional[str]`, but got value {value} of type `{type(value).__name__}`"
-            )
-
         self.__label = value
 
     @abc.abstractmethod
@@ -172,11 +143,6 @@ class Pin:
 
     @element.setter
     def element(self, value: CircuitBase) -> None:
-        if not isinstance(value, CircuitBase):
-            raise TypeError(
-                f"element must be of type `CircuitBase`, but got value {value} of type `{type(value).__name__}`"
-            )
-
         self.__element = value
 
     @property
@@ -186,11 +152,6 @@ class Pin:
 
     @pin_label.setter
     def pin_label(self, value: int) -> None:
-        if not isinstance(value, int):
-            raise TypeError(
-                f"pin_label must be of type `int`, but got value {value} of type `{type(value).__name__}`"
-            )
-
         self.__pin_label = value
 
     @property
@@ -200,11 +161,6 @@ class Pin:
 
     @pin_name.setter
     def pin_name(self, value: str) -> None:
-        if not isinstance(value, str):
-            raise TypeError(
-                f"pin_name must be of type `str`, but got value {value} of type `{type(value).__name__}`"
-            )
-
         self.__pin_name = value
 
     def __eq__(self, other) -> bool:

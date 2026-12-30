@@ -87,6 +87,8 @@ uv run ruff format --check physicslab tests
 
 Ruff and Pyright are development-only tools installed by `uv sync`; versions and project settings are explicit in `pyproject.toml`. CI checks lint, formatting, and types independently of live tests. Pyright checks Python 3.14 code and reports non-exhaustive matches. The small Ruff per-file exceptions preserve intentional public re-exports, electrical pin names, and manual reproductions; do not add blanket exclusions to hide new findings.
 
+See [typing and runtime validation](./docs/typing.md) for the migration contract. Keep standard types imported directly from `typing` / `collections.abc`, modern unions/containers/type aliases, and truthful async result annotations. `tests/typing/` contains static-only contracts; the package ships `py.typed`. Use closed types and exhaustive `match` for finite internal choices, not a custom unreachable helper. Do not duplicate annotated argument types with runtime checks or type-only assertions. Preserve value/domain constraints, external-data validation, and semantic type dispatch; invalid argument types no longer promise a custom `TypeError`. Strengthen strict checking module by module without hiding findings behind `Any`, casts, or blanket ignores.
+
 Documentation-only changes need link/command checks and `git diff --check`, not code tests.
 
 ## Independent read-only review

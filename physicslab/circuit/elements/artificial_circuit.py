@@ -170,22 +170,6 @@ class BasicCapacitor(CircuitBase):
             internal_resistance: Internal resistance in ohms (Ohm).
 
         """
-        if not isinstance(peak_voltage, (int, float)):
-            raise TypeError(
-                f"peak_voltage must be of type `int | float`, but got value `{peak_voltage}` of type {type(peak_voltage).__name__}"
-            )
-        if not isinstance(capacitance, (int, float)):
-            raise TypeError(
-                f"capacitance must be of type `int | float`, but got value `{capacitance}` of type {type(capacitance).__name__}"
-            )
-        if not isinstance(internal_resistance, (int, float)):
-            raise TypeError(
-                f"internal_resistance must be of type `int | float`, but got value `{internal_resistance}` of type {type(internal_resistance).__name__}"
-            )
-        if not isinstance(is_ideal, bool):
-            raise TypeError(
-                f"is_ideal must be of type `bool`, but got value `{is_ideal}` of type {type(is_ideal).__name__}"
-            )
 
         self.peak_voltage: num_type = peak_voltage
         self.capacitance: num_type = capacitance
@@ -291,22 +275,6 @@ class BasicInductor(CircuitBase):
             is_ideal: Whether to use ideal mode.
 
         """
-        if not isinstance(rated_current, (int, float)):
-            raise TypeError(
-                f"rated_current must be of type `int | float`, but got value `{rated_current}` of type {type(rated_current).__name__}"
-            )
-        if not isinstance(inductance, (int, float)):
-            raise TypeError(
-                f"inductance must be of type `int | float`, but got value `{inductance}` of type {type(inductance).__name__}"
-            )
-        if not isinstance(internal_resistance, (int, float)):
-            raise TypeError(
-                f"internal_resistance must be of type `int | float`, but got value `{internal_resistance}` of type {type(internal_resistance).__name__}"
-            )
-        if not isinstance(is_ideal, bool):
-            raise TypeError(
-                f"is_ideal must be of type `bool`, but got value `{is_ideal}` of type {type(is_ideal).__name__}"
-            )
 
         self.rated_current: num_type = rated_current
         self.inductance: num_type = inductance
@@ -1024,19 +992,6 @@ class Transistor(CircuitBase):
         label: str | None = None,
         lock_status: bool = True,
     ) -> None:
-        if not isinstance(is_PNP, bool):
-            raise TypeError(
-                f"is_PNP must be of type `bool`, but got value `{is_PNP}` of type `{type(is_PNP).__name__}`"
-            )
-        if not isinstance(gain, (int, float)):
-            raise TypeError(
-                f"gain must be of type `int | float`, but got value `{gain}` of type `{type(gain).__name__}`"
-            )
-        if not isinstance(max_power, (int, float)):
-            raise TypeError(
-                f"max_power must be of type `int | float`, but got value `{max_power}` of type `{type(max_power).__name__}`"
-            )
-
         self.is_PNP: bool = is_PNP
         self.gain: num_type = gain
         self.max_power: num_type = max_power
@@ -1223,18 +1178,6 @@ class OperationalAmplifier(CircuitBase):
             min_voltage: Minimum output voltage.
 
         """
-        if not isinstance(gain, (int, float)):
-            raise TypeError(
-                f"gain must be of type `int | float`, but got value `{gain}` of type `{type(gain).__name__}`"
-            )
-        if not isinstance(max_voltage, (int, float)):
-            raise TypeError(
-                f"max_voltage must be of type `int | float`, but got value `{max_voltage}` of type `{type(max_voltage).__name__}`"
-            )
-        if not isinstance(min_voltage, (int, float)):
-            raise TypeError(
-                f"min_voltage must be of type `int | float`, but got value `{min_voltage}` of type `{type(min_voltage).__name__}`"
-            )
         if min_voltage >= max_voltage:
             raise ValueError("min_voltage must less than max_voltage")
 
@@ -1342,23 +1285,6 @@ class RelayComponent(CircuitBase):
         label: str | None = None,
         lock_status: bool = True,
     ) -> None:
-        if not isinstance(pull_in_current, (int, float)):
-            raise TypeError(
-                f"pull_in_current must be of type `int | float`, but got value `{self.pull_in_current}` of type `{type(self.pull_in_current).__name__}`"
-            )
-        if not isinstance(rated_current, (int, float)):
-            raise TypeError(
-                f"rated_current must be of type `int | float`, but got value `{self.rated_current}` of type `{type(self.rated_current).__name__}`"
-            )
-        if not isinstance(coil_inductance, (int, float)):
-            raise TypeError(
-                f"coil_inductance must be of type `int | flaot`, but got value `{self.coil_inductance}` of type `{type(self.coil_inductance).__name__}`"
-            )
-        if not isinstance(coil_resistance, (int, float)):
-            raise TypeError(
-                f"coil_resistance must be of type `int | flaot`, but got value `{self.coil_resistance}` of type `{type(self.coil_resistance).__name__}`"
-            )
-
         self.pull_in_current: num_type = pull_in_current
         self.rated_current: num_type = rated_current
         self.coil_inductance: num_type = coil_inductance
@@ -1472,19 +1398,6 @@ class N_MOSFET(CircuitBase):
         label: str | None = None,
         lock_status: bool = True,
     ) -> None:
-        if not isinstance(beta, (int, float)):
-            raise TypeError(
-                f"beta must be of type `int | float`, but got value `{self.beta}` of type {type(self.beta).__name__}"
-            )
-        if not isinstance(threshold, (int, float)):
-            raise TypeError(
-                f"threshold must be of type `int | float`, but got value `{self.threshold}` of type {type(self.threshold).__name__}"
-            )
-        if not isinstance(max_power, (int, float)):
-            raise TypeError(
-                f"max_power must be of type `int | float`, but got value `{self.max_power}` of type {type(self.max_power).__name__}"
-            )
-
         self.beta: num_type = beta
         self.threshold: num_type = threshold
         self.max_power: num_type = max_power

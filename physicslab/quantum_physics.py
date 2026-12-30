@@ -378,11 +378,6 @@ def get_cached_login(
             bound, or the cached credentials are invalid.
 
     """
-    if not isinstance(region, str):
-        raise TypeError(
-            f"Parameter `region` must be of type `str`, but got value `{region}` of type `{type(region).__name__}`"
-        )
-
     data = json.loads(_decrypt_preference_file(preference_path))
 
     if isinstance(data, dict) and isinstance(data.get("Regions"), dict):
