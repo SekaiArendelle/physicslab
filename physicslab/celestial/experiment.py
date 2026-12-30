@@ -342,7 +342,7 @@ def _dict_to_element(element_dict: dict) -> CelestialBase:
     elif model_id == "Ocean":
         return planets.Ocean(position, velocity, acceleration, identifier)
     else:
-        errors.unreachable()
+        raise errors.InvalidSavError()
 
 
 def crt_celestial_experiment(name: str | None) -> CelestialExperiment:

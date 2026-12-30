@@ -1072,7 +1072,7 @@ def _dict_to_element(element_dict: dict) -> CircuitBase:
             lock_status=lock_status,
         )
     else:
-        errors.unreachable()
+        raise errors.InvalidSavError()
 
 
 def crt_circuit_experiment(name: str | None) -> CircuitExperiment:

@@ -7,24 +7,30 @@ This file provides support for multi-threaded style API calls
 import asyncio
 import json
 import pathlib
-from collections.abc import Awaitable, Callable
+from collections.abc import Callable
+from typing import Literal
 
 from physicslab import enums, errors, quantum_physics
 from physicslab.enums import Category, Tag
 
 from . import _request
 
+type AvatarCategory = Literal["experiments", "users"]
+type AvatarSize = Literal["small.round", "thumbnail", "full"]
+type RelationKind = Literal["Follower", "Following"]
+
 
 def _serialize_token(token: str | None) -> str:
-    if isinstance(token, str):
-        return token
-    elif token is None:
-        return "null"
-    else:
-        errors.unreachable()
+    match token:
+        case str():
+            return token
+        case None:
+            return "null"
 
 
-async def _async_wrapper(func: Callable, *args, **kwargs):
+async def _async_wrapper[**P, T](
+    func: Callable[P, T], *args: P.args, **kwargs: P.kwargs
+) -> T:
     return await asyncio.to_thread(func, *args, **kwargs)
 
 
@@ -53,7 +59,7 @@ def get_start_page() -> dict:
     return _check_response_json(json.loads(response.decode("utf-8")))
 
 
-async def async_get_start_page() -> Awaitable[dict]:
+async def async_get_start_page() -> dict:
     """Execute the async get start page routine."""
     return await _async_wrapper(get_start_page)
 
@@ -61,8 +67,8 @@ async def async_get_start_page() -> Awaitable[dict]:
 def get_avatar(
     target_id: str,
     index: int,
-    category: str,
-    size_category: str,
+    category: AvatarCategory,
+    size_category: AvatarSize,
     usehttps: bool = False,
 ) -> bytes:
     """Get avatar/experiment cover
@@ -107,17 +113,16 @@ def get_avatar(
             f"Parameter `size_category` must be one of ['small.round', 'thumbnail', 'full'], but got value `{size_category} of type '{size_category}'`"
         )
 
-    if category == "users":
-        category += "/avatars"
-    elif category == "experiments":
-        category += "/images"
-    else:
-        errors.unreachable()
+    match category:
+        case "users":
+            category_path = "users/avatars"
+        case "experiments":
+            category_path = "experiments/images"
 
     port = 443 if usehttps else 80
 
     avatar_path = (
-        f"{category}"
+        f"{category_path}"
         f"/{target_id[0:4]}/{target_id[4:6]}/{target_id[6:8]}/{target_id[8:]}/{index}.jpg!{size_category}"
     )
 
@@ -144,8 +149,8 @@ def get_avatar(
 
 
 async def async_get_avatar(
-    target_id: str, index: int, category: str, size_category: str
-) -> Awaitable[dict]:
+    target_id: str, index: int, category: AvatarCategory, size_category: AvatarSize
+) -> bytes:
     """Execute the async get avatar routine."""
     return await _async_wrapper(get_avatar, target_id, index, category, size_category)
 
@@ -294,7 +299,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_get_library(self) -> Awaitable[dict]:
+    async def async_get_library(self) -> dict:
         """Execute the async get library routine."""
         return await _async_wrapper(self.get_library)
 
@@ -445,7 +450,7 @@ class User:
         take: int = 20,
         skip: int = 0,
         from_skip: str | None = None,
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async query experiments routine."""
         return await _async_wrapper(
             self.query_experiments,
@@ -509,7 +514,7 @@ class User:
         self,
         content_id: str,
         category: enums.Category | None = None,
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async get experiment routine."""
         return await _async_wrapper(self.get_experiment, content_id, category)
 
@@ -565,7 +570,7 @@ class User:
 
     async def async_confirm_experiment(
         self, summary_id: str, category: enums.Category, image_counter: int
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async confirm experiment routine."""
         return await _async_wrapper(
             self.confirm_experiment, summary_id, category, image_counter
@@ -630,7 +635,7 @@ class User:
         summary_id: str,
         category: enums.Category,
         reason: str | None = None,
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async remove experiment routine."""
         return await _async_wrapper(
             self.remove_experiment, summary_id, category, reason
@@ -745,7 +750,7 @@ class User:
         content: str,
         reply_id: str | None = None,
         special: str | None = None,
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async post comment routine."""
         return await _async_wrapper(
             self.post_comment, target_id, target_type, content, reply_id, special
@@ -792,9 +797,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_remove_comment(
-        self, comment_id: str, target_type: str
-    ) -> Awaitable[dict]:
+    async def async_remove_comment(self, comment_id: str, target_type: str) -> dict:
         """Execute the async remove comment routine."""
         return await _async_wrapper(self.remove_comment, comment_id, target_type)
 
@@ -871,7 +874,7 @@ class User:
         take: int = 16,
         skip: int = 0,
         comment_id: str | None = None,
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async get comments routine."""
         return await _async_wrapper(
             self.get_comments, target_id, target_type, take, skip, comment_id
@@ -925,7 +928,7 @@ class User:
 
     async def async_get_summary(
         self, content_id: str, category: enums.Category
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async get summary routine."""
         return await _async_wrapper(self.get_summary, content_id, category)
 
@@ -968,7 +971,7 @@ class User:
 
     async def async_get_derivatives(
         self, content_id: str, category: enums.Category
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async get derivatives routine."""
         return await _async_wrapper(self.get_derivatives, content_id, category)
 
@@ -1000,7 +1003,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_get_user_by_name(self, name: str) -> Awaitable[dict]:
+    async def async_get_user_by_name(self, name: str) -> dict:
         """Execute the async get user by name routine."""
         return await _async_wrapper(self.get_user_by_name, name)
 
@@ -1032,7 +1035,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_get_user_by_id(self, id: str) -> Awaitable[dict]:
+    async def async_get_user_by_id(self, id: str) -> dict:
         """Execute the async get user by id routine."""
         return await _async_wrapper(self.get_user_by_id, id)
 
@@ -1064,18 +1067,17 @@ class User:
                 f"`physicslab.enums.GetUserMode`, but got value `{get_user_mode}` of type {type(get_user_mode).__name__}`"
             )
 
-        if get_user_mode == enums.GetUserMode.by_id:
-            return self.get_user_by_id(msg)
-        elif get_user_mode == enums.GetUserMode.by_name:
-            return self.get_user_by_name(msg)
-        else:
-            errors.unreachable()
+        match get_user_mode:
+            case enums.GetUserMode.by_id:
+                return self.get_user_by_id(msg)
+            case enums.GetUserMode.by_name:
+                return self.get_user_by_name(msg)
 
     async def async_get_user(
         self,
         msg: str,
         get_user_mode: enums.GetUserMode,
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async get user routine."""
         return await _async_wrapper(self.get_user, msg, get_user_mode)
 
@@ -1102,7 +1104,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_get_profile(self) -> Awaitable[dict]:
+    async def async_get_profile(self) -> dict:
         """Execute the async get profile routine."""
         return await _async_wrapper(self.get_profile)
 
@@ -1167,7 +1169,7 @@ class User:
         category: enums.Category,
         star_type: int,
         status: bool = True,
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async star content routine."""
         return await _async_wrapper(
             self.star_content, content_id, category, star_type, status
@@ -1226,7 +1228,7 @@ class User:
 
     async def async_upload_image(
         self, policy: str, authorization: str, image_path: pathlib.Path
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async upload image routine."""
         return await _async_wrapper(
             self.upload_image, policy, authorization, image_path
@@ -1263,7 +1265,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_get_message(self, message_id: str) -> Awaitable[dict]:
+    async def async_get_message(self, message_id: str) -> dict:
         """Execute the async get message routine."""
         return await _async_wrapper(self.get_message, message_id)
 
@@ -1329,7 +1331,7 @@ class User:
         skip: int = 0,
         take: int = 16,
         no_templates: bool = True,
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async get messages routine."""
         return await _async_wrapper(
             self.get_messages, category_id, skip, take, no_templates
@@ -1396,7 +1398,7 @@ class User:
         category: enums.Category,
         skip: int = 0,
         take: int = 16,
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async get supporters routine."""
         return await _async_wrapper(
             self.get_supporters, content_id, category, skip, take
@@ -1405,7 +1407,7 @@ class User:
     def get_relations(
         self,
         user_id: str,
-        display_type: str = "Follower",
+        display_type: RelationKind = "Follower",
         skip: int = 0,
         take: int = 20,
         query: str = "",  # TODO: This API may also support querying editors/volunteers.
@@ -1440,12 +1442,11 @@ class User:
                 f"Parameter `take` must be of type `int`, but got value `{take}` of type `{type(take).__name__}`"
             )
 
-        if display_type == "Follower":
-            display_type_ = 0
-        elif display_type == "Following":
-            display_type_ = 1
-        else:
-            errors.unreachable()
+        match display_type:
+            case "Follower":
+                display_type_ = 0
+            case "Following":
+                display_type_ = 1
 
         response = _request.post_https(
             domain=self.domain,
@@ -1470,11 +1471,11 @@ class User:
     async def async_get_relations(
         self,
         user_id: str,
-        display_type: str = "Follower",
+        display_type: RelationKind = "Follower",
         skip: int = 0,
         take: int = 20,
         query: str = "",
-    ) -> Awaitable[dict]:
+    ) -> dict:
         """Execute the async get relations routine."""
         return await _async_wrapper(
             self.get_relations, user_id, display_type, skip, take, query
@@ -1517,9 +1518,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_follow(
-        self, target_id: str, action: bool = True
-    ) -> Awaitable[dict]:
+    async def async_follow(self, target_id: str, action: bool = True) -> dict:
         """Execute the async follow routine."""
         return await _async_wrapper(self.follow, target_id, action)
 
@@ -1555,7 +1554,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_rename(self, nickname: str) -> Awaitable[dict]:
+    async def async_rename(self, nickname: str) -> dict:
         """Execute the async rename routine."""
         return await _async_wrapper(self.rename, nickname)
 
@@ -1591,7 +1590,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_modify_information(self, target: str) -> Awaitable[dict]:
+    async def async_modify_information(self, target: str) -> dict:
         """Execute the async modify information routine."""
         return await _async_wrapper(self.modify_information, target)
 
@@ -1637,9 +1636,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_receive_bonus(
-        self, activity_id: str, index: int
-    ) -> Awaitable[dict]:
+    async def async_receive_bonus(self, activity_id: str, index: int) -> dict:
         """Execute the async receive bonus routine."""
         return await _async_wrapper(self.receive_bonus, activity_id, index)
 
@@ -1689,9 +1686,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_ban(
-        self, target_id: str, reason: str, length: int
-    ) -> Awaitable[dict]:
+    async def async_ban(self, target_id: str, reason: str, length: int) -> dict:
         """Execute the async ban routine."""
         return await _async_wrapper(self.ban, target_id, reason, length)
 
@@ -1732,7 +1727,7 @@ class User:
 
         return _check_response_json(response)
 
-    async def async_unban(self, target_id: str, reason: str) -> Awaitable[dict]:
+    async def async_unban(self, target_id: str, reason: str) -> dict:
         """Execute the async unban routine."""
         return await _async_wrapper(self.unban, target_id, reason)
 
@@ -1948,7 +1943,7 @@ def preference_login(
 
 async def async_anonymous_login(
     domain: str = "physics-api-cn.turtlesim.com",
-) -> Awaitable[User]:
+) -> User:
     """Execute the async anonymous login routine."""
     return await _async_wrapper(anonymous_login, domain)
 
@@ -1957,7 +1952,7 @@ async def async_email_login(
     email: str,
     password: str,
     domain: str = "physics-api-cn.turtlesim.com",
-) -> Awaitable[User]:
+) -> User:
     """Execute the async email login routine."""
     return await _async_wrapper(email_login, email, password, domain)
 
@@ -1966,7 +1961,7 @@ async def async_token_login(
     token: str,
     auth_code: str,
     domain: str = "physics-api-cn.turtlesim.com",
-) -> Awaitable[User]:
+) -> User:
     """Execute the async token login routine."""
     return await _async_wrapper(token_login, token, auth_code, domain)
 
@@ -1975,6 +1970,6 @@ async def async_preference_login(
     preference_path: pathlib.Path,
     region: str = "China",
     domain: str = "physics-api-cn.turtlesim.com",
-) -> Awaitable[User]:
+) -> User:
     """Execute the async preference login routine."""
     return await _async_wrapper(preference_login, preference_path, region, domain)

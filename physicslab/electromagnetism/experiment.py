@@ -332,7 +332,7 @@ def _dict_to_element(element_dict: dict) -> ElectromagnetismBase:
             identifier=element_dict["Identifier"],
         )
     else:
-        errors.unreachable()
+        raise errors.InvalidSavError()
 
 
 def crt_electromagnetism_experiment(name: str | None) -> ElectromagnetismExperiment:

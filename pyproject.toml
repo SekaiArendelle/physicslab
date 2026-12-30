@@ -37,7 +37,8 @@ dev = [
 ]
 
 [tool.pyright]
-include = ["physicslab"]
+include = ["physicslab", "tests/typing"]
+strict = ["physicslab/enums.py", "physicslab/_typing.py", "physicslab/errors.py"]
 pythonVersion = "3.14"
 typeCheckingMode = "basic"
 reportMatchNotExhaustive = "error"
@@ -52,7 +53,7 @@ select = ["E4", "E7", "E9", "F", "I", "UP"]
 
 [tool.ruff.lint.per-file-ignores]
 # Package facades preserve public re-exports and their initialization order.
-"physicslab/**/__init__.py" = ["F401", "F403", "I001"]
+"physicslab/**/__init__.py" = ["F401", "F403", "F405", "I001"]
 # Existing public pin names use the conventional electrical label "l".
 "physicslab/circuit/elements/basic_circuit.py" = ["E743"]
 # Manual reproductions configure the import path before loading the package.

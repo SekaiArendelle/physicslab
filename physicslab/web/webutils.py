@@ -2,7 +2,7 @@
 
 import time
 from collections.abc import Callable, Iterator
-from typing import Any
+from typing import Any, Literal
 
 import urllib3
 
@@ -12,12 +12,14 @@ from physicslab.enums import Category, GetUserMode, Tag
 
 from . import _request
 from ._threadpool import ThreadPool, _Task
-from .api import User, get_avatar
+from .api import AvatarCategory, AvatarSize, RelationKind, User, get_avatar
 
 _DEFAULT_MAX_WORKERS: int = 4
 
 
-def _run_task(max_retry: int | None, func: Callable, *args, **kwargs):
+def _run_task[**P, T](
+    max_retry: int | None, func: Callable[P, T], *args: P.args, **kwargs: P.kwargs
+) -> T:
     """Run an iterator read with bounded exponential backoff on transient failures.
 
     ``max_retry`` counts retries after the initial call; ``None`` is unlimited.
@@ -558,7 +560,7 @@ class RelationsIter:
         self,
         user: User,
         user_id: str,
-        display_type: str = "Follower",
+        display_type: RelationKind = "Follower",
         max_retry: int | None = 0,
         amount: int | None = None,
         query: str = "",
@@ -608,20 +610,19 @@ class RelationsIter:
 
         self.user = user
         self.user_id = user_id
-        self.display_type = display_type
+        self.display_type: RelationKind = display_type
         self.max_retry = max_retry
         self.query = query
         if amount is None:
-            if self.display_type == "Follower":
-                self.amount = self.user.get_user(self.user_id, GetUserMode.by_id)[
-                    "Data"
-                ]["Statistic"]["FollowerCount"]
-            elif self.display_type == "Following":
-                self.amount = self.user.get_user(self.user_id, GetUserMode.by_id)[
-                    "Data"
-                ]["Statistic"]["FollowingCount"]
-            else:
-                errors.unreachable()
+            match self.display_type:
+                case "Follower":
+                    self.amount = self.user.get_user(self.user_id, GetUserMode.by_id)[
+                        "Data"
+                    ]["Statistic"]["FollowerCount"]
+                case "Following":
+                    self.amount = self.user.get_user(self.user_id, GetUserMode.by_id)[
+                        "Data"
+                    ]["Statistic"]["FollowingCount"]
         else:
             self.amount = amount
         self.max_workers = max_workers
@@ -656,8 +657,8 @@ class AvatarsIter:
         /,
         *,
         target_id: str,
-        category: str,
-        size_category: str = "full",
+        category: Literal["User", "Experiment", "Discussion"],
+        size_category: AvatarSize = "full",
         max_retry: int | None = 0,
         max_img_index: int | None = None,
         max_workers: int = _DEFAULT_MAX_WORKERS,
@@ -712,28 +713,24 @@ class AvatarsIter:
             raise ValueError
 
         if max_img_index is None:
-            if category == "User":
-                self.max_img_index = user.get_user(target_id, GetUserMode.by_id)[
-                    "Data"
-                ]["User"]["Avatar"]
-                category = "users"
-            elif category == "Experiment":
-                self.max_img_index = user.get_summary(target_id, Category.Experiment)[
-                    "Data"
-                ]["Image"]
-                category = "experiments"
-            elif category == "Discussion":
-                self.max_img_index = user.get_summary(target_id, Category.Discussion)[
-                    "Data"
-                ]["Image"]
-                category = "experiments"
-            else:
-                errors.unreachable()
+            match category:
+                case "User":
+                    self.max_img_index = user.get_user(target_id, GetUserMode.by_id)[
+                        "Data"
+                    ]["User"]["Avatar"]
+                case "Experiment":
+                    self.max_img_index = user.get_summary(
+                        target_id, Category.Experiment
+                    )["Data"]["Image"]
+                case "Discussion":
+                    self.max_img_index = user.get_summary(
+                        target_id, Category.Discussion
+                    )["Data"]["Image"]
         else:
             self.max_img_index = max_img_index
 
         self.target_id = target_id
-        self.category = category
+        self.category: AvatarCategory = "users" if category == "User" else "experiments"
         self.size_category = size_category
         self.user = user
         self.max_retry = max_retry
