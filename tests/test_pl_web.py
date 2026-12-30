@@ -10,7 +10,7 @@ sys.path.append(LIBRARY_DIR)
 
 import unittest
 import _user
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from physicslab import web, Tag, Category, GetUserMode
 
 
@@ -62,18 +62,23 @@ class TestWebApi(unittest.IsolatedAsyncioTestCase):
         await _user.user.async_get_profile()
 
     async def test_notifications_msg_iter(self):
-        end_timestamp = datetime.now(timezone.utc).timestamp() * 1000
-        start_timestamp = end_timestamp - timedelta(days=3).total_seconds() * 1000
+        counter = 0
+        start_timestamp = datetime(2026, 12, 29, tzinfo=timezone.utc).timestamp() * 1000
+        end_timestamp = datetime(2026, 12, 30, tzinfo=timezone.utc).timestamp() * 1000
         for msg in web.NotificationsIter(_user.user, max_retry=2, category_id=5):
             self.assertIsInstance(msg["Timestamp"], (int, float))
             if msg["Timestamp"] < start_timestamp:
                 break
             if msg["Timestamp"] < end_timestamp:
                 self.assertIsInstance(msg["ID"], str)
+                counter += 1
+        self.assertEqual(counter, 9)
 
     async def test_banned_msg_iter(self):
-        end_time = datetime.now(timezone.utc)
-        start_time = end_time - timedelta(days=3)
+        counter = 0
+        # Use the most recent day with a confirmed ban record.
+        start_time = datetime(2026, 12, 19, tzinfo=timezone.utc)
+        end_time = datetime(2026, 12, 20, tzinfo=timezone.utc)
         for msg in web.BannedMsgIter(
             _user.user,
             start_time=start_time.timestamp(),
@@ -83,6 +88,8 @@ class TestWebApi(unittest.IsolatedAsyncioTestCase):
             self.assertGreaterEqual(msg["Timestamp"], start_time.timestamp() * 1000)
             self.assertLess(msg["Timestamp"], end_time.timestamp() * 1000)
             self.assertEqual(msg["TemplateID"], web.BannedMsgIter.banned_template["ID"])
+            counter += 1
+        self.assertEqual(counter, 1)
 
     async def test_comments_iter(self):
         for _ in web.CommentsIter(
@@ -117,8 +124,9 @@ class TestWebApi(unittest.IsolatedAsyncioTestCase):
             pass
 
     async def test_experiments_iter(self):
-        end_timestamp = datetime.now(timezone.utc).timestamp() * 1000
-        start_timestamp = end_timestamp - timedelta(days=3).total_seconds() * 1000
+        counter = 0
+        start_timestamp = datetime(2026, 12, 27, tzinfo=timezone.utc).timestamp() * 1000
+        end_timestamp = datetime(2026, 12, 28, tzinfo=timezone.utc).timestamp() * 1000
         for msg in web.ExperimentsIter(
             _user.user, category=Category.Experiment, max_retry=3
         ):
@@ -127,6 +135,8 @@ class TestWebApi(unittest.IsolatedAsyncioTestCase):
                 break
             if msg["CreationDate"] < end_timestamp:
                 self.assertIsInstance(msg["ID"], str)
+                counter += 1
+        self.assertEqual(counter, 2)
 
 
 if __name__ == "__main__":
