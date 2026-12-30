@@ -57,7 +57,7 @@ def _check_response(
     if err_callback is not None:
         err_callback(status_code)
     raise errors.ResponseFail(
-        response_json()["code"],
+        status_code,
         f"Physics-Lab-AR's server returned error code {status_code}: {response_json['Message']}",
     )
 
@@ -68,7 +68,7 @@ def _check_response_json(response: dict) -> dict:
     if status_code == 200:
         return response
     raise errors.ResponseFail(
-        response["code"],
+        status_code,
         f"Physics-Lab-AR's server returned error code {status_code}: {response['Message']}",
     )
 
